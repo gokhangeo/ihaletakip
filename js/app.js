@@ -472,7 +472,7 @@ function togglePlanningFirmaNotes() {
 
 function getPlanningNotesText(item) {
     const entries = getPlanningNoteEntries(item);
-    return [item.genel_durum || 'HERHANGİ BİRŞEY YAPILMADI', ...entries.map(note => `${note.source}: ${note.text} — ${note.completed ? 'Tamamlandı (kayıt)' : 'Tamamlanmadı (kayıt)'}`)].join('\n');
+    return [...entries.map(note => `${note.source}: ${note.text} — ${note.completed ? 'Tamamlandı (kayıt)' : 'Tamamlanmadı (kayıt)'}`)].join('\n');
 }
 
 function updatePlanningSaveStatus() {
@@ -511,8 +511,21 @@ function renderPlanningNotes(item) {
         const id = escapeNoteHtml(JSON.stringify(note.id));
         return `<div class="planning-note-row"><button onclick="toggleFirmaNoteComplete(${id})" class="${note.completed ? 'done' : ''}" aria-label="${note.completed ? 'Notu tamamlanmadı yap' : 'Notu tamamlandı yap'}" title="${note.completed ? 'Tamamlandı' : 'Tamamlanmadı'}">${note.completed ? '✓' : '○'}</button><div class="planning-note-text"><span class="planning-note-source">${note.source} · ${note.completed ? 'Tamamlandı' : 'Tamamlanmadı'}</span>${escapeNoteHtml(note.text)}</div><button onclick="editFirmaNote(${id})" aria-label="Notu düzenle"><i class="fas fa-pen"></i></button></div>`;
     }).join('');
-    const preview = notes.slice(-1)[0]?.text || 'Görünür not yok.';
-    return `<div class="planning-notes">${createGenelDurumSelect(item.genel_durum, item.sn, 'genel_durum')}<div class="planning-note-preview">${escapeNoteHtml(preview)}</div><details><summary>Tarihli notlar (${notes.length})</summary>${noteRows || '<div class="planning-note-preview">Kayıtlı not yok.</div>'}<button class="planning-button" onclick="addPlanningNote(${item.sn})">+ Tarihli birim notu ekle</button></details></div>`;
+    const latest = notes.slice(-1)[0];
+    const latestBox = latest
+        ? `<div class="planning-latest-note${latest.completed ? ' done' : ''}"><span class="planning-latest-label"><i class="fas fa-sticky-note"></i> En son not · ${escapeNoteHtml(latest.source)}${latest.completed ? ' · Tamamlandı' : ''}</span>${escapeNoteHtml(latest.text)}</div>`
+        : '<div class="planning-latest-note empty">Henüz not yazılmamış.</div>';
+    return `<div class="planning-notes">${latestBox}<details><summary>Tüm tarihli notlar (${notes.length})</summary>${noteRows || '<div class="planning-note-preview">Kayıtlı not yok.</div>'}<button class="planning-button" onclick="addPlanningNote(${item.sn})">+ Tarihli birim notu ekle</button></details></div>`;
+}
+
+function renderPlanningStatus(item) {
+    return `<div class="planning-status">${createGenelDurumSelect(item.genel_durum, item.sn, 'genel_durum')}</div>`;
+}
+
+// Excel için: en son not ve tüm notların metni
+function getPlanningLatestNoteText(item) {
+    const latest = getPlanningNoteEntries(item).slice(-1)[0];
+    return latest ? `${latest.text}${latest.completed ? ' (Tamamlandı)' : ''}` : '';
 }
 
 function renderPlanningModal() {
@@ -551,7 +564,7 @@ function renderPlanningModal() {
     updatePlanningSortHeader();
     const rows = getPlanningRows();
     renderPlanningSummary(rows);
-    document.getElementById('planningTableBody').innerHTML = rows.length ? rows.map(item => `<tr data-planning-unit="${item.sn}"><td><strong>${escapeNoteHtml(item.muhendis || 'Atanmadı')}</strong><div class="planning-technician">Tekniker: ${escapeNoteHtml(item.tekniker || 'Atanmadı')}</div></td><td>${escapeNoteHtml(item.ilce)}</td><td><strong>${escapeNoteHtml(item.mahalle)}</strong>${String(item.genel_durum || '').trim() === 'FİRMAYA TESLİM EDİLDİ' ? '<div class="planning-delivered">Firma teslimi yapılmış; ilan bekliyor.</div>' : ''}</td><td>${renderPlanningNotes(item)}</td><td class="staff">${renderPlanningDateInput(item,'plan_personel_hedef','personel teslim hedefi')}</td><td class="staff"><textarea rows="3" aria-label="${escapeNoteHtml(item.mahalle + ' personel açıklaması')}" data-planning-sn="${item.sn}" data-planning-field="plan_personel_aciklama" onchange="updatePlanningValue(${item.sn}, 'plan_personel_aciklama', this.value)">${escapeNoteHtml(item.plan_personel_aciklama || '')}</textarea></td><td class="manager">${renderPlanningDateInput(item,'plan_kesin_hedef','kesin teslim hedefi')}</td><td class="manager"><textarea rows="3" aria-label="${escapeNoteHtml(item.mahalle + ' müdür değerlendirmesi')}" data-planning-sn="${item.sn}" data-planning-field="plan_mudur_degerlendirme" onchange="updatePlanningValue(${item.sn}, 'plan_mudur_degerlendirme', this.value)">${escapeNoteHtml(item.plan_mudur_degerlendirme || '')}</textarea></td></tr>`).join('') : '<tr><td colspan="8" style="text-align:center;padding:40px;color:#64748b">Bu seçime uygun birim bulunamadı.</td></tr>';
+    document.getElementById('planningTableBody').innerHTML = rows.length ? rows.map(item => `<tr data-planning-unit="${item.sn}"><td><strong>${escapeNoteHtml(item.muhendis || 'Atanmadı')}</strong><div class="planning-technician">Tekniker: ${escapeNoteHtml(item.tekniker || 'Atanmadı')}</div></td><td>${escapeNoteHtml(item.ilce)}</td><td><strong>${escapeNoteHtml(item.mahalle)}</strong>${String(item.genel_durum || '').trim() === 'FİRMAYA TESLİM EDİLDİ' ? '<div class="planning-delivered">Firma teslimi yapılmış; ilan bekliyor.</div>' : ''}</td><td>${renderPlanningStatus(item)}</td><td>${renderPlanningNotes(item)}</td><td class="staff">${renderPlanningDateInput(item,'plan_personel_hedef','personel teslim hedefi')}</td><td class="staff"><textarea rows="3" aria-label="${escapeNoteHtml(item.mahalle + ' personel açıklaması')}" data-planning-sn="${item.sn}" data-planning-field="plan_personel_aciklama" onchange="updatePlanningValue(${item.sn}, 'plan_personel_aciklama', this.value)">${escapeNoteHtml(item.plan_personel_aciklama || '')}</textarea></td><td class="manager">${renderPlanningDateInput(item,'plan_kesin_hedef','kesin teslim hedefi')}</td><td class="manager"><textarea rows="3" aria-label="${escapeNoteHtml(item.mahalle + ' müdür değerlendirmesi')}" data-planning-sn="${item.sn}" data-planning-field="plan_mudur_degerlendirme" onchange="updatePlanningValue(${item.sn}, 'plan_mudur_degerlendirme', this.value)">${escapeNoteHtml(item.plan_mudur_degerlendirme || '')}</textarea></td></tr>`).join('') : '<tr><td colspan="9" style="text-align:center;padding:40px;color:#64748b">Bu seçime uygun birim bulunamadı.</td></tr>';
     modal.querySelectorAll('tr[data-planning-unit]').forEach(row => { if (openNotes.has(row.dataset.planningUnit)) row.querySelector('details').open = true; });
     scroll.scrollTop = scrollTop; scroll.scrollLeft = scrollLeft;
     if (planningView === 'monthly') renderPlanningMonthly();
@@ -658,30 +671,30 @@ function exportPlanningToExcel() {
         [`İhale bitişi: ${formatPlanningDate(planningEndDate)} | 45 gün önce: ${formatPlanningDate(getPlanningLimitDate())}`],
         ['Personel hedefleri öneridir. Kesin hedef müdür değerlendirmesinden sonra belirlenir.'],
         [],
-        ['Mühendis / Tekniker','İlçe','Birim','Not / Durum (tarihli)','Personel teslim hedefi','Personel açıklaması','Kesin teslim hedefi','Müdür değerlendirmesi'],
-        ...rows.map(item => [`${item.muhendis || 'Atanmadı'}\nTekniker: ${item.tekniker || 'Atanmadı'}`, item.ilce || '', item.mahalle || '', getPlanningNotesText(item), excelDate(item.plan_personel_hedef), item.plan_personel_aciklama || '', excelDate(item.plan_kesin_hedef), item.plan_mudur_degerlendirme || ''])
+        ['Mühendis / Tekniker','İlçe','Birim','Durum','En son not','Tüm tarihli notlar','Personel teslim hedefi','Personel açıklaması','Kesin teslim hedefi','Müdür değerlendirmesi'],
+        ...rows.map(item => [`${item.muhendis || 'Atanmadı'}\nTekniker: ${item.tekniker || 'Atanmadı'}`, item.ilce || '', item.mahalle || '', item.genel_durum || 'HERHANGİ BİRŞEY YAPILMADI', getPlanningLatestNoteText(item), getPlanningNotesText(item), excelDate(item.plan_personel_hedef), item.plan_personel_aciklama || '', excelDate(item.plan_kesin_hedef), item.plan_mudur_degerlendirme || ''])
     ];
     const sheet = XLSX.utils.aoa_to_sheet(content, {cellDates:true,dateNF:'dd/mm/yyyy'});
-    sheet['!cols'] = [25,13,25,85,21,35,21,35].map(wch => ({wch}));
-    sheet['!merges'] = [0,1,2,3].map(r => ({s:{r,c:0},e:{r,c:7}}));
+    sheet['!cols'] = [25,13,25,24,45,70,21,35,21,35].map(wch => ({wch}));
+    sheet['!merges'] = [0,1,2,3].map(r => ({s:{r,c:0},e:{r,c:9}}));
     sheet['!rows'] = [{hpt:28},{hpt:24},{hpt:24},{hpt:24},{hpt:12},{hpt:28}];
-    if (rows.length) sheet['!autofilter'] = {ref:`A6:H${content.length}`};
+    if (rows.length) sheet['!autofilter'] = {ref:`A6:J${content.length}`};
     const fill = rgb => ({patternType:'solid', fgColor:{rgb}});
     for (let r = 0; r < content.length; r++) {
         if (r >= 6) sheet['!rows'][r] = {hpt:Math.min(120, Math.max(42, 14 * Math.min(7, getPlanningNoteEntries(rows[r - 6]).length + 2)))};
-        for (let c = 0; c < 8; c++) {
+        for (let c = 0; c < 10; c++) {
             const ref = XLSX.utils.encode_cell({r,c});
             const cell = sheet[ref];
             if (!cell) continue;
             const header = r === 5;
-            const background = r < 5 ? (r === 4 ? 'FFFFFF' : '173B62') : header ? (c === 4 || c === 5 ? '997117' : c >= 6 ? '356C9C' : '173B62') : (c === 4 || c === 5 ? 'FFF5D4' : c >= 6 ? 'EDF4FD' : r % 2 ? 'F8FAFC' : 'FFFFFF');
+            const background = r < 5 ? (r === 4 ? 'FFFFFF' : '173B62') : header ? (c === 6 || c === 7 ? '997117' : c >= 8 ? '356C9C' : '173B62') : (c === 6 || c === 7 ? 'FFF5D4' : c >= 8 ? 'EDF4FD' : r % 2 ? 'F8FAFC' : 'FFFFFF');
             cell.s = {
                 fill:fill(background),
-                font:{name:'Aptos',sz:r === 0 ? 16 : header ? 11 : 10,bold:r < 6 || (r >= 6 && c === 2),color:{rgb:r < 4 || header ? 'FFFFFF' : '334155'}},
+                font:{name:'Aptos',sz:r === 0 ? 16 : header ? 11 : 10,bold:r < 6 || (r >= 6 && (c === 2 || c === 3)),color:{rgb:r < 4 || header ? 'FFFFFF' : '334155'}},
                 alignment:{vertical:'top',wrapText:true},
                 border:r >= 5 ? {bottom:{style:'thin',color:{rgb:'E2E8F0'}}} : {}
             };
-            if (r >= 6 && (c === 4 || c === 6) && cell.t === 'd') {
+            if (r >= 6 && (c === 6 || c === 8) && cell.t === 'd') {
                 cell.z = 'dd.mm.yyyy';
                 if (cell.v.toISOString().slice(0,10) > getPlanningLimitDate()) cell.s = {...cell.s,fill:fill('FEE2E2'),font:{...cell.s.font,color:{rgb:'991B1B'}}};
             }
