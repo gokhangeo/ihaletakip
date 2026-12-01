@@ -146,7 +146,7 @@
         .planning-month-badges .waiting { background:#dbeafe; color:#1e40af; }
         .planning-month-badges .late { background:#fee2e2; color:#991b1b; }
         .planning-month-table-wrap { overflow-x:auto; }
-        .planning-month-table { width:100%; min-width:720px; border-collapse:collapse; font-size:12px; }
+        .planning-month-table { width:100%; min-width:980px; border-collapse:collapse; font-size:12px; }
         .planning-month-table th { text-align:left; padding:8px 12px; font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#64748b; background:#fff; border-bottom:1px solid #e2e8f0; }
         .planning-month-table td { padding:8px 12px; border-bottom:1px solid #f1f5f9; color:#334155; vertical-align:middle; }
         .planning-month-table tr:last-child td { border-bottom:0; }
@@ -167,3 +167,7 @@
         .planning-latest-note.empty { background:#f8fafc; border:1px dashed #cbd5e1; color:#94a3b8; font-style:italic; }
         .planning-latest-label { display:block; font-size:9px; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:.03em; margin-bottom:3px; }
         .planning-latest-note.done .planning-latest-label { color:#047857; }
+        .planning-month-note { min-width:240px; max-width:380px; }
+        .planning-month-note-text { display:block; font-size:11px; line-height:1.45; color:#334155; background:#fffbeb; border-left:3px solid #f59e0b; border-radius:5px; padding:4px 7px; white-space:pre-wrap; overflow-wrap:anywhere; }
+        .planning-month-note-text.done { background:#ecfdf5; border-left-color:#10b981; }
+        .planning-month-note-empty { font-size:11px; color:#94a3b8; font-style:italic; }
