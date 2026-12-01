@@ -609,12 +609,13 @@ function renderPlanningMonthly() {
         const rows = items.map(item => {
             const state = stateOf(item);
             const delivered = state === 'done', isLate = state === 'late';
+            const latestNote = getPlanningNoteEntries(item).slice(-1)[0];
             const icon = delivered ? 'fa-check-circle' : isLate ? 'fa-exclamation-circle' : 'fa-clock';
             const statusText = escapeNoteHtml(String(item.genel_durum || '').trim() || 'Durum girilmemiş');
-            return `<tr class="${state}"><td class="planning-month-date">${formatPlanningDate(item.plan_kesin_hedef.slice(0, 10))}</td><td>${escapeNoteHtml(item.ilce || '')}</td><td><strong>${escapeNoteHtml(item.mahalle || '')}</strong></td><td>${escapeNoteHtml(item.muhendis || 'Atanmadı')}</td><td>${escapeNoteHtml(item.tekniker || 'Atanmadı')}</td><td><span class="planning-month-status ${state}"><i class="fas ${icon}"></i>${statusText}${isLate ? ' · gecikti' : ''}</span></td></tr>`;
+            return `<tr class="${state}"><td class="planning-month-date">${formatPlanningDate(item.plan_kesin_hedef.slice(0, 10))}</td><td>${escapeNoteHtml(item.ilce || '')}</td><td><strong>${escapeNoteHtml(item.mahalle || '')}</strong></td><td>${escapeNoteHtml(item.muhendis || 'Atanmadı')}</td><td>${escapeNoteHtml(item.tekniker || 'Atanmadı')}</td><td><span class="planning-month-status ${state}"><i class="fas ${icon}"></i>${statusText}${isLate ? ' · gecikti' : ''}</span></td><td class="planning-month-note">${latestNote ? `<span class="planning-month-note-text${latestNote.completed ? ' done' : ''}">${escapeNoteHtml(latestNote.text)}</span>` : '<span class="planning-month-note-empty">Not yok</span>'}</td></tr>`;
         }).join('');
         const badges = `<span class="badge total">${items.length} birim</span>${done ? `<span class="badge done"><i class="fas fa-check"></i> ${done} teslim edildi</span>` : ''}${waiting ? `<span class="badge waiting">${waiting} bekliyor</span>` : ''}${late ? `<span class="badge late">${late} gecikti</span>` : ''}`;
-        return `<section class="planning-month${key === currentMonth ? ' current' : ''}${key < currentMonth ? ' past' : ''}"><header><h4><i class="fas fa-calendar-alt"></i> ${escapeNoteHtml(label)}${key === currentMonth ? ' <span class="planning-month-now">Bu ay</span>' : ''}</h4><div class="planning-month-badges">${badges}</div></header><div class="planning-month-table-wrap"><table class="planning-month-table"><thead><tr><th>Kesin hedef</th><th>İlçe</th><th>Mahalle</th><th>Mühendis</th><th>Tekniker</th><th>Durum</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+        return `<section class="planning-month${key === currentMonth ? ' current' : ''}${key < currentMonth ? ' past' : ''}"><header><h4><i class="fas fa-calendar-alt"></i> ${escapeNoteHtml(label)}${key === currentMonth ? ' <span class="planning-month-now">Bu ay</span>' : ''}</h4><div class="planning-month-badges">${badges}</div></header><div class="planning-month-table-wrap"><table class="planning-month-table"><thead><tr><th>Kesin hedef</th><th>İlçe</th><th>Mahalle</th><th>Mühendis</th><th>Tekniker</th><th>Durum</th><th>En son not</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
     }).join('');
     const missing = withoutTarget ? `<div class="planning-month-missing"><i class="fas fa-info-circle"></i> ${withoutTarget} birimin kesin teslim hedefi henüz girilmedi; bu birimler aylık takipte görünmez. Tarih girmek için <button type="button" onclick="selectPlanningView('table')">Tablo</button> görünümüne geçin.</div>` : '';
     container.innerHTML = (sections || '<div class="planning-month-empty">Seçili bölge ve filtrelerde kesin teslim hedefi girilmiş birim yok.</div>') + missing;
@@ -724,15 +725,15 @@ function exportPlanningMonthlyToExcel() {
     months.forEach(month => {
         const counts = [`${month.items.length} birim`, month.done && `${month.done} teslim edildi`, month.waiting && `${month.waiting} bekliyor`, month.late && `${month.late} gecikti`].filter(Boolean).join(' · ');
         content.push([`${month.label.toLocaleUpperCase('tr-TR')}${month.key === currentMonth ? ' (BU AY)' : ''}  —  ${counts}`]); rowKinds.push('month');
-        content.push(['Kesin hedef', 'İlçe', 'Mahalle', 'Mühendis', 'Tekniker', 'Durum']); rowKinds.push('header');
+        content.push(['Kesin hedef', 'İlçe', 'Mahalle', 'Mühendis', 'Tekniker', 'Durum', 'En son not']); rowKinds.push('header');
         month.items.forEach(item => {
-            content.push([new Date(item.plan_kesin_hedef.slice(0, 10) + 'T00:00:00'), item.ilce || '', item.mahalle || '', item.muhendis || 'Atanmadı', item.tekniker || 'Atanmadı', statusLabel(item)]);
+            content.push([new Date(item.plan_kesin_hedef.slice(0, 10) + 'T00:00:00'), item.ilce || '', item.mahalle || '', item.muhendis || 'Atanmadı', item.tekniker || 'Atanmadı', statusLabel(item), getPlanningLatestNoteText(item)]);
             rowKinds.push(stateOf(item));
         });
         content.push([]); rowKinds.push('blank');
     });
     const sheet = XLSX.utils.aoa_to_sheet(content, {cellDates:true,dateNF:'dd/mm/yyyy'});
-    sheet['!cols'] = [14,14,24,24,24,40].map(wch => ({wch}));
+    sheet['!cols'] = [14,14,24,24,24,40,60].map(wch => ({wch}));
     sheet['!merges'] = [];
     sheet['!rows'] = [];
     const fill = rgb => ({patternType:'solid', fgColor:{rgb}});
@@ -740,9 +741,9 @@ function exportPlanningMonthlyToExcel() {
     const statusColors = { done:'047857', late:'B91C1C', waiting:'1E40AF' };
     content.forEach((row, r) => {
         const kind = rowKinds[r];
-        if (['title','subtitle','month'].includes(kind)) sheet['!merges'].push({s:{r,c:0},e:{r,c:5}});
-        sheet['!rows'][r] = {hpt: kind === 'title' ? 28 : kind === 'month' ? 24 : kind === 'blank' ? 10 : 20};
-        for (let c = 0; c < 6; c++) {
+        if (['title','subtitle','month'].includes(kind)) sheet['!merges'].push({s:{r,c:0},e:{r,c:6}});
+        sheet['!rows'][r] = {hpt: kind === 'title' ? 28 : kind === 'month' ? 24 : kind === 'blank' ? 10 : rowFills[kind] ? 32 : 20};
+        for (let c = 0; c < 7; c++) {
             const ref = XLSX.utils.encode_cell({r,c});
             const cell = sheet[ref];
             if (!cell) continue;
