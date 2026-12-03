@@ -73,7 +73,7 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "MAHMUT GÖK",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "KOMİSYON YAPILDI",
+    "genel_durum": "KESİN ASKIDA",
     "altlik_durum": "Yapıldı",
     "degerlendirme_durum": "Yapıldı",
     "ucus_kiymet_durum": "Yapıldı",
@@ -314,7 +314,7 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "FİRMAYA TESLİM EDİLDİ",
+    "genel_durum": "BİLGİLENDİRME İLANINDA",
     "altlik_durum": "Yapıldı",
     "ucus_tarihi": "2026-06-25",
     "ucus_kiymet_durum": "Yapıldı",
@@ -331,7 +331,8 @@
     ],
     "degerlendirme_durum": "Yapıldı",
     "plan_kesin_hedef": "2026-10-30",
-    "plan_personel_hedef": "2026-11-15"
+    "plan_personel_hedef": "2026-11-15",
+    "bilgilendirme_tarihi": "2026-12-03"
   },
   {
     "sn": 13,
@@ -659,7 +660,7 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "KOMİSYON AŞAMASINDA",
+    "genel_durum": "KESİN ASKIDA",
     "ucus_kiymet_durum": "Yapıldı",
     "ucus_tarihi": "2026-07-22",
     "altlik_durum": "Yapıldı",
@@ -675,7 +676,8 @@
     "notlar": "[18.08.2026] Kıymetlendirme geldi. Değerlendirmeye başlanacak.\n[25.08.2026] Tekn. değerlendirme devam ediyor. 27.08 zemin ölçümü ve ykn kontrolü yapılacak\n[03.09.2026] Değerlendirme devam ediyor.(%50 tamam)\n[08.09.2026] Değerlendirme tamam(ormana bakılacak)(Tekn.)\n[25.09.2026] Firmaya teslim edilecek\n[07.10.2026] Ormancı ile bakılıyor 08.10.2026 firmaya teslim edilecek\n[20.10.2026] Askı ilanına hazırlanıyor",
     "degerlendirme_durum": "Yapıldı",
     "bilgilendirme_tarihi": "2026-11-05",
-    "komisyon_durum": "Yapılmadı"
+    "komisyon_durum": "Yapıldı",
+    "kesin_aski_tarihi": "2026-12-03"
   },
   {
     "sn": 25,
