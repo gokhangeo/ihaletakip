@@ -1360,7 +1360,7 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "MÜMİN AKDOĞAN",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "DEĞERLENDİRMEDE",
+    "genel_durum": "FİRMAYA TESLİM EDİLDİ",
     "altlik_durum": "Yapıldı",
     "ucus_tarihi": "2026-08-21",
     "notlar_tamamlandi": [
@@ -1370,9 +1370,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[26.08.2026] Değerlendirmeye başlanıldı(Kont. Mem.)\n[03.09.2026] Değerlendirme tamam meskun kaldı arazi bekleniyor\n[23.09.2026] Meskun bekleniyor\n[30.09.2026] Meskun yapıldı.\n[22.10.2026] Değerlendirme %80 tamamlandı.(Tekn.)\n[05.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Değerlendirme tamam tekn. son kontrolü yapıyor",
+    "notlar": "[26.08.2026] Değerlendirmeye başlanıldı(Kont. Mem.)\n[03.09.2026] Değerlendirme tamam meskun kaldı arazi bekleniyor\n[23.09.2026] Meskun bekleniyor\n[30.09.2026] Meskun yapıldı.\n[22.10.2026] Değerlendirme %80 tamamlandı.(Tekn.)\n[05.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Değerlendirme tamam tekn. son kontrolü yapıyor\n[04.12.2026] Alan çevriliyor firmaya teslim edildi.",
     "ucus_kiymet_durum": "Yapıldı",
     "degerlendirme_durum": "Devam Ediyor"
   },
