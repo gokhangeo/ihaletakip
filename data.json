@@ -1108,7 +1108,11 @@
     "tas": "MUSTAFA BICAK",
     "genel_durum": "UÇUŞ KIYM. BEKLİYOR",
     "ucus_tarihi": "2026-08-21",
-    "altlik_durum": "Yapıldı"
+    "altlik_durum": "Yapıldı",
+    "notlar_tamamlandi": [
+      false
+    ],
+    "notlar": "[09.12.2026] Kıymetlendirme devam ediyor"
   },
   {
     "sn": 41,
@@ -1153,9 +1157,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[23.09.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[5.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Kontrol yapılıyor(Kont. Mem.)",
+    "notlar": "[23.09.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[5.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Kontrol yapılıyor(Kont. Mem.)\n[09.12.2026] 14.12.2026 firmaya teslim edilecek",
     "degerlendirme_durum": "Devam Ediyor"
   },
   {
@@ -1220,9 +1225,10 @@
     "altlik_durum": "Yapıldı",
     "notlar_tamamlandi": [
       false,
+      false,
       false
     ],
-    "notlar": "[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Değerlendirme devam ediyor.(Tekn.)"
+    "notlar": "[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Değerlendirme devam ediyor.(Tekn.)\n[09.12.2026] Arazi ölçüsü yapılıyor(Tekn.)"
   },
   {
     "sn": 46,
@@ -1286,9 +1292,10 @@
     "notlar_tamamlandi": [
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[05.11.2026] Müh. kontrolünde. Arazi kontrolü yapılacak\n[26.11.2026] Firmaya teslim edildi"
+    "notlar": "[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[05.11.2026] Müh. kontrolünde. Arazi kontrolü yapılacak\n[26.11.2026] Firmaya teslim edildi\n[09.12.2026] Korki kontrol ediliyor"
   },
   {
     "sn": 49,
@@ -1314,9 +1321,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[23.09.2026] Değerlendirme devam ediyor(Tekn.)\n[30.09.2026] Arazi kontrolü yapılıyor(Tekn.)\n[22.10.2026] Meskun dışında diğer kısımların Değerlendirmesi tamamlandı.\n[05.11.2026] Arazi kontrolü yapılacak\n[26.11.2026] Geçici-8 kısımlarına bakılacak",
+    "notlar": "[23.09.2026] Değerlendirme devam ediyor(Tekn.)\n[30.09.2026] Arazi kontrolü yapılıyor(Tekn.)\n[22.10.2026] Meskun dışında diğer kısımların Değerlendirmesi tamamlandı.\n[05.11.2026] Arazi kontrolü yapılacak\n[26.11.2026] Geçici-8 kısımlarına bakılacak\n[09.12.2026] Devam ediliyor",
     "degerlendirme_durum": "Devam Ediyor"
   },
   {
@@ -1340,9 +1348,10 @@
     "notlar_tamamlandi": [
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[22.10.2026] Kıymetlendirme bekliyor\n[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Kıymetlendirme geldi",
+    "notlar": "[22.10.2026] Kıymetlendirme bekliyor\n[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Kıymetlendirme geldi\n[09.12.2026] Arazi ölçüsü yapıldı değerlendirme %90 tamam. Tekn. verilecek",
     "ucus_kiymet_durum": "Yapıldı"
   },
   {
@@ -1371,9 +1380,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[26.08.2026] Değerlendirmeye başlanıldı(Kont. Mem.)\n[03.09.2026] Değerlendirme tamam meskun kaldı arazi bekleniyor\n[23.09.2026] Meskun bekleniyor\n[30.09.2026] Meskun yapıldı.\n[22.10.2026] Değerlendirme %80 tamamlandı.(Tekn.)\n[05.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Değerlendirme tamam tekn. son kontrolü yapıyor\n[04.12.2026] Alan çevriliyor firmaya teslim edildi.",
+    "notlar": "[26.08.2026] Değerlendirmeye başlanıldı(Kont. Mem.)\n[03.09.2026] Değerlendirme tamam meskun kaldı arazi bekleniyor\n[23.09.2026] Meskun bekleniyor\n[30.09.2026] Meskun yapıldı.\n[22.10.2026] Değerlendirme %80 tamamlandı.(Tekn.)\n[05.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Değerlendirme tamam tekn. son kontrolü yapıyor\n[04.12.2026] Alan çevriliyor firmaya teslim edildi.\n[09.12.2026] Firma askıya hazırlıyor",
     "ucus_kiymet_durum": "Yapıldı",
     "degerlendirme_durum": "Devam Ediyor"
   },
@@ -1400,9 +1410,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[23.09.2026] Değerlendirme devam ediyor(Tekn.)\n[22.10.2026] Değerlendirme %50 tamamlandı(Tekn.)\n[05.11.2026] Değerlendirme %70 tamamlandı(Tekn.)\n[26.11.2026] Arazi kontrolü yapıacak(Tekn.)",
+    "notlar": "[23.09.2026] Değerlendirme devam ediyor(Tekn.)\n[22.10.2026] Değerlendirme %50 tamamlandı(Tekn.)\n[05.11.2026] Değerlendirme %70 tamamlandı(Tekn.)\n[26.11.2026] Arazi kontrolü yapıacak(Tekn.)\n[09.12.2026] Arazi kontrolü yapılıyor",
     "degerlendirme_durum": "Devam Ediyor"
   },
   {
@@ -1428,9 +1439,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[04.08.2026] Altlık kontrol ediliyor. 13.08.2026 tarihin kadar altlık kont. tamamlanarak değerlendirmeye başlanılması.\n[26.08.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlama aşamasına geldi.[05.11.2026] Değerlendirme tamamlandı (4 parsel görüş sorulacak)\n[26.11.2026] Firmaya teslim edildi",
+    "notlar": "[04.08.2026] Altlık kontrol ediliyor. 13.08.2026 tarihin kadar altlık kont. tamamlanarak değerlendirmeye başlanılması.\n[26.08.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlama aşamasına geldi.[05.11.2026] Değerlendirme tamamlandı (4 parsel görüş sorulacak)\n[26.11.2026] Firmaya teslim edildi\n[09.12.2026] Mükerrer parseller rapor tutulacak",
     "degerlendirme_durum": "Yapıldı"
   },
   {
@@ -1454,9 +1466,10 @@
     "notlar_tamamlandi": [
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[03.09.2026] Değerlendirme devam ediyor(Kont. Mem.)\n[05.11.2026] Yersel ölçüm bekliyor\n[26.11.2026] Yersel ölçüm bekliyor",
+    "notlar": "[03.09.2026] Değerlendirme devam ediyor(Kont. Mem.)\n[05.11.2026] Yersel ölçüm bekliyor\n[26.11.2026] Yersel ölçüm bekliyor\n[09.12.2026] Yersel ölçüm bekliyor",
     "degerlendirme_durum": "Devam Ediyor",
     "ucus_kiymet_durum": "Yapıldı"
   }
