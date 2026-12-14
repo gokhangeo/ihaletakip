@@ -171,3 +171,7 @@
         .planning-month-note-text { display:block; font-size:11px; line-height:1.45; color:#334155; background:#fffbeb; border-left:3px solid #f59e0b; border-radius:5px; padding:4px 7px; white-space:pre-wrap; overflow-wrap:anywhere; }
         .planning-month-note-text.done { background:#ecfdf5; border-left-color:#10b981; }
         .planning-month-note-empty { font-size:11px; color:#94a3b8; font-style:italic; }
+        .planning-month.undated header { background:#f1f5f9; }
+        .planning-month.undated h4 { text-transform:none; color:#334155; }
+        .planning-month-status.none { color:#475569; background:#f1f5f9; }
+        .planning-month-nodate { color:#94a3b8; font-weight:700; }

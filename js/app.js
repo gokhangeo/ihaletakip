@@ -590,7 +590,9 @@ function getPlanningMonthlyData() {
     const pad = value => String(value).padStart(2, '0');
     const currentMonth = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
     const todayKey = `${currentMonth}-${pad(now.getDate())}`;
-    const stateOf = item => isPlanningDelivered(item) ? 'done' : item.plan_kesin_hedef.slice(0, 10) < todayKey ? 'late' : 'waiting';
+    const hasTarget = item => /^\d{4}-\d{2}-\d{2}/.test(String(item.plan_kesin_hedef || ''));
+    // Tarihi girilmemiş birim gecikmiş/bekliyor sayılmaz: teslim edildiyse 'done', değilse 'none'
+    const stateOf = item => isPlanningDelivered(item) ? 'done' : !hasTarget(item) ? 'none' : item.plan_kesin_hedef.slice(0, 10) < todayKey ? 'late' : 'waiting';
     const groups = {};
     withTarget.forEach(item => { (groups[item.plan_kesin_hedef.slice(0, 7)] ||= []).push(item); });
     const months = Object.keys(groups).sort().map(key => {
@@ -598,28 +600,34 @@ function getPlanningMonthlyData() {
         const count = state => items.filter(item => stateOf(item) === state).length;
         return { key, label: new Date(`${key}-01T12:00:00`).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }), items, done: count('done'), late: count('late'), waiting: count('waiting') };
     });
-    return { months, withoutTarget: units.length - withTarget.length, currentMonth, stateOf };
+    // Kesin hedefi girilmemiş birimler: ay olmadan, ilçe-mahalle sırasıyla tam liste
+    const undated = units.filter(item => !hasTarget(item))
+        .sort((a, b) => String(a.ilce || '').localeCompare(String(b.ilce || ''), 'tr') || String(a.mahalle || '').localeCompare(String(b.mahalle || ''), 'tr'));
+    return { months, undated, undatedDone: undated.filter(isPlanningDelivered).length, currentMonth, stateOf };
 }
 
 // Aylık takip: kesin teslim hedefine göre ay ay ilçe, mahalle ve görevli personel
 function renderPlanningMonthly() {
     const container = document.getElementById('planningMonthly');
     if (!container) return;
-    const { months, withoutTarget, currentMonth, stateOf } = getPlanningMonthlyData();
-    const sections = months.map(({ key, label, items, done, late, waiting }) => {
-        const rows = items.map(item => {
+    const { months, undated, undatedDone, currentMonth, stateOf } = getPlanningMonthlyData();
+    const head = '<thead><tr><th>Kesin hedef</th><th>İlçe</th><th>Mahalle</th><th>Mühendis</th><th>Tekniker</th><th>Durum</th><th>En son not</th></tr></thead>';
+    const renderRows = items => items.map(item => {
             const state = stateOf(item);
             const delivered = state === 'done', isLate = state === 'late';
             const latestNote = getPlanningNoteEntries(item).slice(-1)[0];
-            const icon = delivered ? 'fa-check-circle' : isLate ? 'fa-exclamation-circle' : 'fa-clock';
+            const icon = delivered ? 'fa-check-circle' : isLate ? 'fa-exclamation-circle' : state === 'none' ? 'fa-minus-circle' : 'fa-clock';
+            const dateCell = state === 'none' || !item.plan_kesin_hedef ? '<span class="planning-month-nodate">—</span>' : formatPlanningDate(item.plan_kesin_hedef.slice(0, 10));
             const statusText = escapeNoteHtml(String(item.genel_durum || '').trim() || 'Durum girilmemiş');
-            return `<tr class="${state}"><td class="planning-month-date">${formatPlanningDate(item.plan_kesin_hedef.slice(0, 10))}</td><td>${escapeNoteHtml(item.ilce || '')}</td><td><strong>${escapeNoteHtml(item.mahalle || '')}</strong></td><td>${escapeNoteHtml(item.muhendis || 'Atanmadı')}</td><td>${escapeNoteHtml(item.tekniker || 'Atanmadı')}</td><td><span class="planning-month-status ${state}"><i class="fas ${icon}"></i>${statusText}${isLate ? ' · gecikti' : ''}</span></td><td class="planning-month-note">${latestNote ? `<span class="planning-month-note-text${latestNote.completed ? ' done' : ''}">${escapeNoteHtml(latestNote.text)}</span>` : '<span class="planning-month-note-empty">Not yok</span>'}</td></tr>`;
+            return `<tr class="${state}"><td class="planning-month-date">${dateCell}</td><td>${escapeNoteHtml(item.ilce || '')}</td><td><strong>${escapeNoteHtml(item.mahalle || '')}</strong></td><td>${escapeNoteHtml(item.muhendis || 'Atanmadı')}</td><td>${escapeNoteHtml(item.tekniker || 'Atanmadı')}</td><td><span class="planning-month-status ${state}"><i class="fas ${icon}"></i>${statusText}${isLate ? ' · gecikti' : ''}</span></td><td class="planning-month-note">${latestNote ? `<span class="planning-month-note-text${latestNote.completed ? ' done' : ''}">${escapeNoteHtml(latestNote.text)}</span>` : '<span class="planning-month-note-empty">Not yok</span>'}</td></tr>`;
         }).join('');
+    const sections = months.map(({ key, label, items, done, late, waiting }) => {
+        const rows = renderRows(items);
         const badges = `<span class="badge total">${items.length} birim</span>${done ? `<span class="badge done"><i class="fas fa-check"></i> ${done} teslim edildi</span>` : ''}${waiting ? `<span class="badge waiting">${waiting} bekliyor</span>` : ''}${late ? `<span class="badge late">${late} gecikti</span>` : ''}`;
-        return `<section class="planning-month${key === currentMonth ? ' current' : ''}${key < currentMonth ? ' past' : ''}"><header><h4><i class="fas fa-calendar-alt"></i> ${escapeNoteHtml(label)}${key === currentMonth ? ' <span class="planning-month-now">Bu ay</span>' : ''}</h4><div class="planning-month-badges">${badges}</div></header><div class="planning-month-table-wrap"><table class="planning-month-table"><thead><tr><th>Kesin hedef</th><th>İlçe</th><th>Mahalle</th><th>Mühendis</th><th>Tekniker</th><th>Durum</th><th>En son not</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+        return `<section class="planning-month${key === currentMonth ? ' current' : ''}${key < currentMonth ? ' past' : ''}"><header><h4><i class="fas fa-calendar-alt"></i> ${escapeNoteHtml(label)}${key === currentMonth ? ' <span class="planning-month-now">Bu ay</span>' : ''}</h4><div class="planning-month-badges">${badges}</div></header><div class="planning-month-table-wrap"><table class="planning-month-table">${head}<tbody>${rows}</tbody></table></div></section>`;
     }).join('');
-    const missing = withoutTarget ? `<div class="planning-month-missing"><i class="fas fa-info-circle"></i> ${withoutTarget} birimin kesin teslim hedefi henüz girilmedi; bu birimler aylık takipte görünmez. Tarih girmek için <button type="button" onclick="selectPlanningView('table')">Tablo</button> görünümüne geçin.</div>` : '';
-    container.innerHTML = (sections || '<div class="planning-month-empty">Seçili bölge ve filtrelerde kesin teslim hedefi girilmiş birim yok.</div>') + missing;
+    const undatedSection = undated.length ? `<section class="planning-month undated"><header><h4><i class="fas fa-list"></i> Kesin teslim hedefi girilmemiş birimler</h4><div class="planning-month-badges"><span class="badge total">${undated.length} birim</span>${undatedDone ? `<span class="badge done"><i class="fas fa-check"></i> ${undatedDone} teslim edildi</span>` : ''}</div></header><div class="planning-month-table-wrap"><table class="planning-month-table">${head}<tbody>${renderRows(undated)}</tbody></table></div></section>` : '';
+    container.innerHTML = (sections + undatedSection) || '<div class="planning-month-empty">Seçili bölge ve filtrelerde birim yok.</div>';
 }
 
 function renderPlanningSummary(rows) {
@@ -709,8 +717,8 @@ function exportPlanningToExcel() {
 
 // Aylık Takip görünümünün Excel çıktısı: her ay için başlık + birim satırları
 function exportPlanningMonthlyToExcel() {
-    const { months, withoutTarget, currentMonth, stateOf } = getPlanningMonthlyData();
-    if (!months.length) return showToast('Excel hazırlanamadı', 'Seçili bölge ve filtrelerde kesin teslim hedefi girilmiş birim yok.', 'error');
+    const { months, undated, undatedDone, currentMonth, stateOf } = getPlanningMonthlyData();
+    if (!months.length && !undated.length) return showToast('Excel hazırlanamadı', 'Seçili bölge ve filtrelerde birim yok.', 'error');
     const engineer = document.getElementById('planningEngineer').value || 'Tüm mühendisler';
     const statusLabel = item => {
         const status = String(item.genel_durum || '').trim() || 'Durum girilmemiş';
@@ -719,7 +727,7 @@ function exportPlanningMonthlyToExcel() {
     const content = [
         ['MRS-ANM II · Personel Teslim Planı · Aylık Takip'],
         [`${planningRegions[activePlanningRegion].label} | ${engineer} | ${new Date().toLocaleDateString('tr-TR')}`],
-        [`Kesin teslim hedefine göre gruplanmıştır. Yeşil: firmaya teslim edildi veya ileri aşamada · Kırmızı: hedef tarihi geçti${withoutTarget ? ` · Kesin hedefi girilmemiş ${withoutTarget} birim listede yoktur.` : ''}`],
+        [`Kesin teslim hedefine göre gruplanmıştır. Yeşil: firmaya teslim edildi veya ileri aşamada · Kırmızı: hedef tarihi geçti${undated.length ? ` · Kesin hedefi girilmemiş ${undated.length} birim en altta ayrı listelenmiştir.` : ''}`],
         []
     ];
     const rowKinds = ['title', 'subtitle', 'subtitle', 'blank'];
@@ -733,13 +741,21 @@ function exportPlanningMonthlyToExcel() {
         });
         content.push([]); rowKinds.push('blank');
     });
+    if (undated.length) {
+        content.push([`KESİN TESLİM HEDEFİ GİRİLMEMİŞ BİRİMLER  —  ${undated.length} birim${undatedDone ? ` · ${undatedDone} teslim edildi` : ''}`]); rowKinds.push('month');
+        content.push(['Kesin hedef', 'İlçe', 'Mahalle', 'Mühendis', 'Tekniker', 'Durum', 'En son not']); rowKinds.push('header');
+        undated.forEach(item => {
+            content.push(['—', item.ilce || '', item.mahalle || '', item.muhendis || 'Atanmadı', item.tekniker || 'Atanmadı', statusLabel(item), getPlanningLatestNoteText(item)]);
+            rowKinds.push(stateOf(item));
+        });
+    }
     const sheet = XLSX.utils.aoa_to_sheet(content, {cellDates:true,dateNF:'dd/mm/yyyy'});
     sheet['!cols'] = [14,14,24,24,24,40,60].map(wch => ({wch}));
     sheet['!merges'] = [];
     sheet['!rows'] = [];
     const fill = rgb => ({patternType:'solid', fgColor:{rgb}});
-    const rowFills = { done:'ECFDF5', late:'FEF2F2', waiting:'FFFFFF' };
-    const statusColors = { done:'047857', late:'B91C1C', waiting:'1E40AF' };
+    const rowFills = { done:'ECFDF5', late:'FEF2F2', waiting:'FFFFFF', none:'FFFFFF' };
+    const statusColors = { done:'047857', late:'B91C1C', waiting:'1E40AF', none:'475569' };
     content.forEach((row, r) => {
         const kind = rowKinds[r];
         if (['title','subtitle','month'].includes(kind)) sheet['!merges'].push({s:{r,c:0},e:{r,c:6}});
