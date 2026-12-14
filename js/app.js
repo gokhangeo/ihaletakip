@@ -456,8 +456,9 @@ function getPlanningNoteEntries(item) {
     const firmaNotes = (yatirimData.firmaNotKayitlari || []).filter(note => note.tur === 'birim' && String(note.birimSn) === String(item.sn))
         .map(note => ({text:note.text, completed:note.tamamlandi === true, source:'Firma notu', id:String(note.id), createdAt:note.createdAt || note.tarih || ''}));
     const noteDate = note => {
-        const match = String(note.text || '').match(/(?:^|\s)\[?(\d{2})\.(\d{2})\.(\d{4})\]?/);
-        if (match) return `${match[3]}-${match[2]}-${match[1]}`;
+        // Tek haneli gün/ay da kabul edilir (ör. [5.11.2026]); aksi halde not tarihsiz sayılıp en sona düşer
+        const match = String(note.text || '').match(/(?:^|\s)\[?(\d{1,2})\.(\d{1,2})\.(\d{4})\]?/);
+        if (match) return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
         const iso = String(note.createdAt || '').match(/^(\d{4}-\d{2}-\d{2})/);
         return iso ? iso[1] : '9999-12-31';
     };
