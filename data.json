@@ -895,7 +895,7 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "MAHMUT GÖK",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "FİRMAYA TESLİM EDİLDİ",
+    "genel_durum": "BİLGİLENDİRME İLANINDA",
     "ucus_tarihi": "2026-06-08",
     "altlik_durum": "Yapıldı",
     "degerlendirme_durum": "Yapıldı",
@@ -914,7 +914,8 @@
       true
     ],
     "plan_kesin_hedef": "2026-11-27",
-    "plan_personel_hedef": "2026-12-15"
+    "plan_personel_hedef": "2026-12-15",
+    "bilgilendirme_tarihi": "2026-12-21"
   },
   {
     "sn": 33,
