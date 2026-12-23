@@ -772,7 +772,11 @@
     "altlik_durum": "Yapıldı",
     "degerlendirme_durum": "Devam Ediyor",
     "plan_kesin_hedef": "2027-01-18",
-    "plan_personel_hedef": "2027-04-01"
+    "plan_personel_hedef": "2027-04-01",
+    "notlar_tamamlandi": [
+      false
+    ],
+    "notlar": "[23.12.2026] Değerlendirme devam ediyor"
   },
   {
     "sn": 28,
