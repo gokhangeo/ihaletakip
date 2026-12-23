@@ -370,16 +370,17 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "UÇUŞ KIYM. BEKLİYOR",
+    "genel_durum": "DEĞERLENDİRMEDE",
     "altlik_durum": "Yapıldı",
-    "ucus_kiymet_durum": "Devam Ediyor",
+    "ucus_kiymet_durum": "Yapıldı",
     "ucus_tarihi": "2026-07-27",
     "plan_kesin_hedef": "2027-03-15",
     "plan_personel_hedef": "2027-03-15",
     "notlar_tamamlandi": [
+      false,
       false
     ],
-    "notlar": "[26.11.2026] Kıymetlendirme gelmedi ve lidar teslim edildi. Ortofotodan kontrol ediliyor"
+    "notlar": "[26.11.2026] Kıymetlendirme gelmedi ve lidar teslim edildi. Ortofotodan kontrol ediliyor\n[23.12.2026] Kıymetlendirme geldi değerlendirme devam ediyor"
   },
   {
     "sn": 15,
@@ -789,9 +790,10 @@
     "plan_kesin_hedef": "2026-12-15",
     "plan_personel_hedef": "2026-12-15",
     "notlar_tamamlandi": [
+      false,
       false
     ],
-    "notlar": "[26.11.2026] Kıymetlendirme gelmedi, lidar geldi"
+    "notlar": "[26.11.2026] Kıymetlendirme gelmedi, lidar geldi\n[23.12.2026] Firmaya teslim edildi"
   },
   {
     "sn": 29,
