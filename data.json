@@ -213,16 +213,17 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "MAHMUT GÖK",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "UÇUŞ KIYM. BEKLİYOR",
+    "genel_durum": "DEĞERLENDİRMEDE",
     "ucus_kiymet_durum": "Devam Ediyor",
     "ucus_tarihi": "2026-07-22",
     "altlik_durum": "Yapıldı",
     "notlar_tamamlandi": [
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[05.10.2026] Yersel ölçümün daha uygun olacağı belirtildi(Müh.)\n[03.11.2026] Yersel ölçüm bekleniyor.\n[26.11.2026] Kıymetlendirme gelmedi ve lidar teslim edildi",
+    "notlar": "[05.10.2026] Yersel ölçümün daha uygun olacağı belirtildi(Müh.)\n[03.11.2026] Yersel ölçüm bekleniyor.\n[26.11.2026] Kıymetlendirme gelmedi ve lidar teslim edildi\n[23.12.2026] Kıymetlendirme geldi değerlendirme devam ediyor",
     "plan_kesin_hedef": "2027-01-15",
     "plan_personel_hedef": "2027-06-15"
   },
