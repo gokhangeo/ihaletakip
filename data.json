@@ -106,12 +106,16 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "UÇUŞ KIYM. BEKLİYOR",
-    "ucus_kiymet_durum": "Devam Ediyor",
+    "genel_durum": "VERİLER ELEKTRONİK ORTAMDA HAZIRLANDI",
+    "ucus_kiymet_durum": "Yapıldı",
     "altlik_durum": "Yapıldı",
     "ucus_tarihi": "2026-07-27",
     "plan_kesin_hedef": "2027-03-15",
-    "plan_personel_hedef": "2027-03-15"
+    "plan_personel_hedef": "2027-03-15",
+    "notlar_tamamlandi": [
+      false
+    ],
+    "notlar": "[23.12.2026] Kıymetlendirme geldi"
   },
   {
     "sn": 5,
