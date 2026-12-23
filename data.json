@@ -608,7 +608,11 @@
     "ucus_kiymet_durum": "Devam Ediyor",
     "ucus_tarihi": "2026-07-27",
     "plan_kesin_hedef": "2027-04-22",
-    "plan_personel_hedef": "2027-04-23"
+    "plan_personel_hedef": "2027-04-23",
+    "notlar_tamamlandi": [
+      false
+    ],
+    "notlar": "[23.12.2026] Kıymetlendirme gelmedi"
   },
   {
     "sn": 22,
