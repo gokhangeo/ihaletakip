@@ -966,9 +966,10 @@
     "altlik_durum": "Yapıldı",
     "degerlendirme_durum": "Devam Ediyor",
     "notlar_tamamlandi": [
+      false,
       false
     ],
-    "notlar": "[23.09.2026] Değerlendirme devam ediyor"
+    "notlar": "[23.09.2026] Değerlendirme devam ediyor\n[22.12.2026] Değerlendirme devam ediyor"
   },
   {
     "sn": 34,
@@ -1038,9 +1039,10 @@
     "altlik_durum": "Yapıldı",
     "notlar_tamamlandi": [
       false,
+      false,
       false
     ],
-    "notlar": "[22.07.2026] Meskun alanın kıymetlendirmesi tamamlandı(Firma)\n[29.07.2026] Sadece görüntü geldi(Tekn.) Yersel ölçülüyor"
+    "notlar": "[22.07.2026] Meskun alanın kıymetlendirmesi tamamlandı(Firma)\n[29.07.2026] Sadece görüntü geldi(Tekn.) Yersel ölçülüyor\n[22.12.2026] Değerlendirme devam ediyor"
   },
   {
     "sn": 37,
@@ -1193,9 +1195,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[23.09.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[05.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Kontrol yapılıyor(Kont. Mem.)\n[09.12.2026]  14.12.2026 firmaya teslim edilecek",
+    "notlar": "[23.09.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[05.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Kontrol yapılıyor(Kont. Mem.)\n[09.12.2026]  14.12.2026 firmaya teslim edilecek\n[22.12.2026] Askı ilanına hazırlanıyor",
     "degerlendirme_durum": "Devam Ediyor"
   },
   {
@@ -1261,9 +1264,10 @@
     "notlar_tamamlandi": [
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Değerlendirme devam ediyor.(Tekn.)\n[09.12.2026] Arazi ölçüsü yapılıyor(Tekn.)"
+    "notlar": "[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Değerlendirme devam ediyor.(Tekn.)\n[09.12.2026] Arazi ölçüsü yapılıyor(Tekn.)\n[22.12.2026] Değerlendirme devam ediyor"
   },
   {
     "sn": 46,
@@ -1328,9 +1332,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[05.11.2026] Müh. kontrolünde. Arazi kontrolü yapılacak\n[26.11.2026] Firmaya teslim edildi\n[09.12.2026] Kroki kontrol ediliyor"
+    "notlar": "[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[05.11.2026] Müh. kontrolünde. Arazi kontrolü yapılacak\n[26.11.2026] Firmaya teslim edildi\n[09.12.2026] Kroki kontrol ediliyor\n[22.12.2026] Firmaya teslim edildi"
   },
   {
     "sn": 49,
