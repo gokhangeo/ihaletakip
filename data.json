@@ -640,7 +640,8 @@
       false,
       false
     ],
-    "notlar": "[26.11.2026] Ortofoto geldi, kıymetlendirme teslim edilmedi.\n[23.12.2026] Ortofoto geldi, kıymetlendirme teslim edilmedi."
+    "notlar": "[26.11.2026] Ortofoto geldi, kıymetlendirme teslim edilmedi.\n[23.12.2026] Ortofoto geldi, kıymetlendirme teslim edilmedi.",
+    "ucus_kiymet_durum": "Yapıldı"
   },
   {
     "sn": 23,
