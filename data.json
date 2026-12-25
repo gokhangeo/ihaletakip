@@ -1389,9 +1389,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[22.10.2026] Kıymetlendirme bekliyor\n[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Kıymetlendirme geldi\n[09.12.2026] Arazi ölçüsü yapıldı değerlendirme %90 tamam. Tekn. verilecek",
+    "notlar": "[22.10.2026] Kıymetlendirme bekliyor\n[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Kıymetlendirme geldi\n[09.12.2026] Arazi ölçüsü yapıldı değerlendirme %90 tamam. Tekn. verilecek\n[22.12.2026] Firmaya teslim edilecek",
     "ucus_kiymet_durum": "Yapıldı"
   },
   {
@@ -1480,9 +1481,10 @@
       false,
       false,
       false,
+      false,
       false
     ],
-    "notlar": "[04.08.2026] Altlık kontrol ediliyor. 13.08.2026 tarihin kadar altlık kont. tamamlanarak değerlendirmeye başlanılması.\n[26.08.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlama aşamasına geldi.[05.11.2026] Değerlendirme tamamlandı (4 parsel görüş sorulacak)\n[26.11.2026] Firmaya teslim edildi\n[09.12.2026] Mükerrer parseller rapor tutulacak",
+    "notlar": "[04.08.2026] Altlık kontrol ediliyor. 13.08.2026 tarihin kadar altlık kont. tamamlanarak değerlendirmeye başlanılması.\n[26.08.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlama aşamasına geldi.[05.11.2026] Değerlendirme tamamlandı (4 parsel görüş sorulacak)\n[26.11.2026] Firmaya teslim edildi\n[09.12.2026] Mükerrer parseller rapor tutulacak\n[22.12.2026] Askı ilanına hazırlanıyor",
     "degerlendirme_durum": "Yapıldı"
   },
   {
