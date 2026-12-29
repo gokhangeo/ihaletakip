@@ -15,6 +15,8 @@ function overviewUnits() {
 }
 
 function prepareOverview() {
+    document.getElementById('managerHideCompleted').checked = true;
+    overviewWithNotes.checked = true;
     overviewRegion.value = Object.keys(planningRegions).find(key =>
         activeRegionFilter?.includes(planningRegions[key].districts[0])) || '';
     overviewSearch.value = '';
@@ -145,7 +147,7 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
         </section>`).join('');
     const header = `<div class="manager-notes-pdf-card rounded-xl bg-slate-900 text-white p-5 mb-5">
         <div class="flex flex-wrap justify-between gap-2 text-xs text-teal-200 font-bold">
-            <span>YÖNETİCİ ÖZETİ · MERSİN KADASTRO GÜNCELLEME</span><span>${scope} · ${date}</span>
+            <span class="manager-report-title">YÖNETİCİ ÖZETİ · MERSİN KADASTRO GÜNCELLEME</span><span>${scope} · ${date}</span>
         </div>
         <h2 class="text-xl font-black mt-3">${monthName} teslim durumu</h2>
         <div class="flex flex-wrap justify-between gap-2 mt-2 text-sm">

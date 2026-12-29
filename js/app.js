@@ -1054,6 +1054,9 @@ async function exportManagerNotesToPDF() {
     try {
         // Modalın yükseklik ve kaydırma sınırları PDF içeriğini kesmemeli.
         const exportContent = printable.cloneNode(true);
+        const title = exportContent.querySelector('.manager-report-title');
+        title.textContent = 'MRS-ANM II GÜNCELLEME';
+        title.style.fontSize = '18px';
         exportContent.removeAttribute('id');
         exportContent.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
         exportContent.querySelectorAll('.manager-note-controls').forEach(element => element.remove());
