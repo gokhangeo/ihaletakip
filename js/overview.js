@@ -15,6 +15,8 @@ function prepareOverview() {
 function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCompleted) {
     const { months, stateOf, undated } = summarizeMonthlyTargets(units);
     const late = months.flatMap(month => month.items).filter(item => stateOf(item) === 'late');
+    const carried = new Set(months.filter(month => month.key < overviewMonth.value)
+        .flatMap(month => month.items).filter(item => !isPlanningDelivered(item)));
     const selected = months.find(month => month.key === overviewMonth.value);
     const due = (selected?.items || []).filter(item => !isPlanningDelivered(item));
     const total = selected?.items.length || 0;
@@ -40,11 +42,11 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
     const today = Date.parse(new Date().toLocaleDateString('sv-SE'));
     const grouped = new Map();
     const seen = new Set();
-    for (const item of [...late, ...due, ...undated, ...units]) {
+    for (const item of [...carried, ...late, ...due, ...undated, ...units]) {
         const key = String(item.sn);
         if (seen.has(key)) continue;
         const target = formatPlanningDate(item.plan_kesin_hedef);
-        if (target && !late.includes(item) && !due.includes(item) && !notes.has(key)) continue;
+        if (target && !carried.has(item) && !late.includes(item) && !due.includes(item) && !notes.has(key)) continue;
         seen.add(key);
         const district = String(item.ilce || '').trim().toLocaleUpperCase('tr-TR');
         const region = Object.values(planningRegions).find(r => r.districts.includes(district))?.label || 'Diğer';
@@ -60,7 +62,8 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
                 <small>${esc([item.muhendis,item.tekniker].filter(Boolean).join(' / '))}</small>
                 <small>22-A · ${esc(String(item.yirmi_iki_a || 0))}</small></div>
             <div class="${state === 'late' ? 'text-rose-700' : 'text-slate-700'} font-bold">${target || 'Planlama yok'}
-                <small>${esc(status)}</small></div>
+                <small>${esc(status)}</small>
+                ${carried.has(item) ? '<small style="color:#be123c">Önceki aylardan kalan</small>' : ''}</div>
             <div>${(notes.get(key) || []).join('')}
                 <button class="manager-note-controls text-xs font-bold text-blue-600" onclick="openManagerNoteForm('birim', ${esc(JSON.stringify(key))})">+ Birim notu ekle</button>
             </div>
@@ -82,7 +85,8 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
         </div>
         <div class="mt-3 rounded-full bg-slate-700 overflow-hidden"><div class="h-2 bg-teal-400" style="width:${percent}%"></div></div>
         ${overviewSearch.value.trim() ? '<p class="mt-2 text-xs">Arama · ' + esc(overviewSearch.value) + '</p>' : ''}
-        <p class="mt-3 text-xs text-teal-200">Tüm aylar · ${late.length} geciken · ${undated.length} planlaması olmayan birim</p>
+        <p class="mt-3 text-xs text-teal-200">Önceki aylardan kalan · ${carried.size}</p>
+        <p class="mt-2 text-xs text-teal-200">Tüm aylar · ${late.length} geciken · ${undated.length} planlaması olmayan birim</p>
     </div>`;
     return {header, regions};
 }
