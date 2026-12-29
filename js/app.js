@@ -1051,17 +1051,6 @@ function generateManagerNotesReport() {
     const formatText = (text) => escapeNoteHtml(text || '').replace(/\n/g, '<br>');
     const firmaGeneralNotes = firmaNotes.filter(note => note.tur !== 'birim' && (!hideCompleted || !note.tamamlandi));
     const firmaUnitNotes = firmaNotes.filter(note => note.tur === 'birim' && (!hideCompleted || !note.tamamlandi));
-    const firmaUnitNoteGroups = Array.from(firmaUnitNotes.reduce((groups, note) => {
-        const key = String(note.birimSn || 'bilinmeyen');
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(note);
-        return groups;
-    }, new Map()).entries()).sort(([firstSn], [secondSn]) => {
-        const firstUnit = data.find(item => String(item.sn) === firstSn);
-        const secondUnit = data.find(item => String(item.sn) === secondSn);
-        return `${firstUnit?.ilce || ''}-${firstUnit?.mahalle || ''}`.localeCompare(`${secondUnit?.ilce || ''}-${secondUnit?.mahalle || ''}`, 'tr');
-    });
-
     const renderFirmaCard = (note, index) => {
         return `<div class="manager-notes-pdf-card bg-white border border-slate-200 rounded-lg p-3 shadow-sm" style="break-inside: avoid; page-break-inside: avoid;">
             <div class="flex items-start justify-between gap-2 mb-1"><div><div class="text-[10px] uppercase tracking-wider font-black text-indigo-600">Genel Firma Notu</div><div class="text-[10px] text-slate-400 font-bold mt-0.5">${getFirmaNoteDate(note.text) || 'Tarihsiz'} · Firma notu ${index + 1}</div></div><div class="flex flex-wrap justify-end items-center gap-2">${statusBadge(note.tamamlandi)}${renderManagerNoteActions(note.id)}</div></div>
@@ -1069,33 +1058,14 @@ function generateManagerNotesReport() {
         </div>`;
     };
 
-    const renderFirmaUnitCard = ([unitSn, notes]) => {
-        const unit = data.find(item => String(item.sn) === String(unitSn));
-        const label = unit ? `${escapeNoteHtml(unit.ilce || 'Birim')} - ${escapeNoteHtml(unit.mahalle || '')}` : 'Birim bilgisi bulunamadı';
-        const completed = notes.filter(note => note.tamamlandi).length;
-        const unitMeta = unit ? `<div class="flex flex-wrap gap-1.5 text-[10px] font-bold mt-2"><span class="rounded-md bg-emerald-50 border border-emerald-100 text-emerald-700 px-2 py-1">22-A: ${unit.yirmi_iki_a || 0}</span><span class="rounded-md bg-blue-50 border border-blue-100 text-blue-700 px-2 py-1"><i class="fas fa-user-tie mr-1"></i>Müh: ${escapeNoteHtml(unit.muhendis || 'Atanmadı')}</span><span class="rounded-md bg-purple-50 border border-purple-100 text-purple-700 px-2 py-1"><i class="fas fa-tools mr-1"></i>Tek: ${escapeNoteHtml(unit.tekniker || 'Atanmadı')}</span></div>` : '';
-        const noteRows = notes.map((note) => `<div class="py-2 ${note === notes[notes.length - 1] ? '' : 'border-b border-slate-100'}"><div class="flex items-start justify-between gap-2 mb-1"><span class="text-[10px] text-slate-400 font-bold">${getFirmaNoteDate(note.text) || 'Tarihsiz'}</span><div class="flex flex-wrap justify-end items-center gap-2">${statusBadge(note.tamamlandi)}${renderManagerNoteActions(note.id)}</div></div><div class="text-[12px] leading-snug font-medium ${note.tamamlandi ? 'text-slate-400 line-through' : 'text-slate-700'}">${formatText(note.text)}</div></div>`).join('');
-        return `<div class="manager-notes-pdf-card bg-white border border-slate-200 rounded-lg p-3 shadow-sm" style="break-inside: avoid; page-break-inside: avoid;"><div class="border-b border-slate-100 pb-2"><div class="flex items-start justify-between gap-2"><div><h4 class="font-extrabold text-sm text-slate-800">${label}</h4></div><span class="text-[10px] font-black rounded-md bg-violet-50 text-violet-700 border border-violet-100 px-2 py-1">${completed}/${notes.length} tamamlandı</span></div>${unitMeta}</div>${noteRows}</div>`;
-    };
-
-    const renderUnitCard = ({ item, rows }) => {
-        const visibleLines = rows.filter(row => !hideCompleted || !row.done);
-        const lineItems = visibleLines.map(({ line, index, done }) => `<li class="flex items-start gap-2"><span class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}"><i class="fas ${done ? 'fa-check' : 'fa-clock'} text-[8px]"></i></span><span class="flex-1 min-w-0 break-words ${done ? 'text-slate-400 line-through' : 'text-slate-700'}">${escapeNoteHtml(line)}</span>${renderManagerNoteActions(`unit-line-${item.sn}-${index}`)}</li>`).join('');
-        const completed = rows.filter(row => row.done).length;
-        return `<div class="manager-notes-pdf-card bg-white border border-slate-200 rounded-lg p-3 shadow-sm" style="break-inside: avoid; page-break-inside: avoid;">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-slate-100 pb-2 mb-2"><div><div class="text-[10px] uppercase tracking-wider font-black text-blue-600">${escapeNoteHtml(item.ilce || 'İlçe bilgisi yok')}</div><h4 class="font-extrabold text-sm text-slate-800 mt-0.5">${escapeNoteHtml(item.mahalle || 'Mahalle bilgisi yok')}</h4><div class="flex flex-wrap gap-1.5 text-[10px] font-bold mt-2"><span class="rounded-md bg-blue-50 border border-blue-100 text-blue-700 px-2 py-1"><i class="fas fa-user-tie mr-1"></i>Müh: ${escapeNoteHtml(item.muhendis || 'Atanmadı')}</span><span class="rounded-md bg-purple-50 border border-purple-100 text-purple-700 px-2 py-1"><i class="fas fa-tools mr-1"></i>Tek: ${escapeNoteHtml(item.tekniker || 'Atanmadı')}</span></div></div><div class="flex flex-wrap gap-1.5 text-[10px] font-bold"><span class="rounded-md bg-emerald-50 border border-emerald-100 text-emerald-700 px-2 py-1">22-A: ${item.yirmi_iki_a || 0}</span><span class="rounded-md bg-slate-50 border border-slate-200 text-slate-600 px-2 py-1">${completed}/${rows.length} tamamlandı</span></div></div>
-            <ul class="space-y-1.5 text-[12px] leading-snug font-medium">${lineItems}</ul><button onclick="openManagerNoteForm('birim', ${item.sn})" class="manager-note-controls mt-3 text-xs font-bold text-blue-600 hover:text-blue-800"><i class="fas fa-plus mr-1"></i>Birim notu ekle</button>
-        </div>`;
-    };
-
+    const delivery = renderDeliveryOverview(reportData, reportScope, reportDate, visibleUnitNotes, firmaUnitNotes, hideCompleted);
     const empty = (message) => `<div class="manager-notes-pdf-card bg-white rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-xs font-medium text-slate-400" style="break-inside: avoid; page-break-inside: avoid;">${message}</div>`;
     container.innerHTML = `
-        ${renderDeliveryOverview(reportData, reportScope, reportDate, visibleUnitNotes, firmaUnitNotes, hideCompleted)}
+        ${delivery.header}
         <h3 class="text-lg font-black text-slate-800 mb-3">${latestOnly ? 'Son notlar' : 'Tüm notlar'}${hideCompleted ? ' · Yalnızca bekleyenler' : ''}</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-7 manager-notes-pdf-card" style="break-inside: avoid; page-break-inside: avoid;"><div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-indigo-700">Toplam Not</div><div class="text-2xl font-black text-indigo-800 mt-1">${totalNotes}</div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-emerald-700">Tamamlanan</div><div class="text-2xl font-black text-emerald-800 mt-1">${completedNotes}</div></div><div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-amber-700">Bekleyen</div><div class="text-2xl font-black text-amber-800 mt-1">${pendingNotes}</div></div><div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-blue-700">Notlu Birim</div><div class="text-2xl font-black text-blue-800 mt-1">${unitNotes.length}</div></div></div>
         <section class="manager-notes-section mb-6"><h3 class="text-xs font-black tracking-widest text-slate-400 uppercase mb-3"><i class="fas fa-building text-indigo-500 mr-1"></i> Firma Genel Notları</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${firmaGeneralNotes.length ? firmaGeneralNotes.map(renderFirmaCard).join('') : empty('Genel firma notu bulunmuyor.')}</div></section>
-        <section class="manager-notes-section mb-6"><h3 class="text-xs font-black tracking-widest text-slate-400 uppercase mb-3"><i class="fas fa-briefcase text-violet-500 mr-1"></i> Firmaya Ait Birim Notları</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${firmaUnitNoteGroups.length ? firmaUnitNoteGroups.map(renderFirmaUnitCard).join('') : empty('Firmaya ait birim notu bulunmuyor.')}</div></section>
-        <section class="manager-notes-section"><h3 class="text-xs font-black tracking-widest text-slate-400 uppercase mb-3"><i class="fas fa-map-marked-alt text-blue-500 mr-1"></i> Birim Notları</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${visibleUnitNotes.length ? visibleUnitNotes.map(renderUnitCard).join('') : empty(hideCompleted ? 'Bekleyen birim notu bulunmuyor.' : 'Birim notu bulunmuyor.')}</div></section>`;
+        ${delivery.regions}`;
 }
 
 async function exportManagerNotesToPDF() {

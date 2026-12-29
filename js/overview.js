@@ -13,7 +13,7 @@ function prepareOverview() {
 }
 
 function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCompleted) {
-    const { months, stateOf } = summarizeMonthlyTargets(units);
+    const { months, stateOf, undated } = summarizeMonthlyTargets(units);
     const late = months.flatMap(month => month.items).filter(item => stateOf(item) === 'late');
     const selected = months.find(month => month.key === overviewMonth.value);
     const due = (selected?.items || []).filter(item => !isPlanningDelivered(item));
@@ -22,29 +22,56 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
     const percent = total ? Math.round(100 * done / total) : 0;
     const monthName = overviewMonth.selectedOptions[0].text;
     const esc = escapeNoteHtml;
-    const row = item => {
-        const unit = unitNotes.find(group => group.item === item);
-        const line = unit?.rows.filter(entry => !hideCompleted || !entry.done).at(-1)?.line;
-        const firm = firmNotes.filter(note => String(note.birimSn) === String(item.sn)).at(-1);
-        const delayed = stateOf(item) === 'late';
-        const days = Math.round((Date.parse(new Date().toLocaleDateString('sv-SE')) - Date.parse(item.plan_kesin_hedef.slice(0,10))) / 86400000);
-        return `<article class="delivery-row manager-notes-pdf-card">
-            <div><strong>${esc(item.mahalle)}</strong> · ${esc(item.ilce)}
-                <small>${esc([item.muhendis,item.tekniker].filter(Boolean).join(' / '))}</small></div>
-            <div class="${delayed ? 'text-rose-700' : 'text-amber-800'} font-bold">${formatPlanningDate(item.plan_kesin_hedef)}
-                <small>${delayed ? days + ' gün gecikti' : days === 0 ? 'Bugün' : -days + ' gün kaldı'}</small></div>
-            <div>${line ? '<p><b class="text-indigo-700">Birim · </b>' + esc(line) + '</p>' : ''}
-                ${firm ? '<p><b class="text-teal-700">Firma · </b>' + esc(firm.text) + '</p>' : ''}
-                ${!line && !firm ? esc(item.genel_durum) : ''}</div>
-        </article>`;
-    };
-    function section(label, items, color, empty) {
-        return `<section class="manager-notes-section mb-5 rounded-xl overflow-hidden border">
-            <h3 class="px-4 py-3 font-black ${color}">${label} · ${items.length}</h3>
-            ${items.map(row).join('') || `<p class="manager-notes-pdf-card p-3 text-sm bg-white">${empty}</p>`}
-        </section>`;
+    const notes = new Map();
+    function addNote(sn, source, text, done, id) {
+        const key = String(sn);
+        if (!notes.has(key)) notes.set(key, []);
+        notes.get(key).push(`<div class="flex items-start justify-between gap-2 mb-1">
+            <p class="whitespace-pre-wrap ${done ? 'text-slate-500 line-through' : ''}"><b class="text-indigo-700">${source} · </b>${esc(text)}</p>
+            ${renderManagerNoteActions(id)}</div>`);
     }
-    return `<div class="manager-notes-pdf-card rounded-xl bg-slate-900 text-white p-5 mb-5">
+    for (const { item, rows } of unitNotes) {
+        for (const {line, index, done} of rows) {
+            if (!hideCompleted || !done) addNote(item.sn, 'Birim', line, done, `unit-line-${item.sn}-${index}`);
+        }
+    }
+    for (const note of firmNotes) addNote(note.birimSn, 'Firma', note.text, note.tamamlandi, note.id);
+
+    const today = Date.parse(new Date().toLocaleDateString('sv-SE'));
+    const grouped = new Map();
+    const seen = new Set();
+    for (const item of [...late, ...due, ...undated, ...units]) {
+        const key = String(item.sn);
+        if (seen.has(key)) continue;
+        const target = formatPlanningDate(item.plan_kesin_hedef);
+        if (target && !late.includes(item) && !due.includes(item) && !notes.has(key)) continue;
+        seen.add(key);
+        const district = String(item.ilce || '').trim().toLocaleUpperCase('tr-TR');
+        const region = Object.values(planningRegions).find(r => r.districts.includes(district))?.label || 'Diğer';
+        if (!grouped.has(region)) grouped.set(region, []);
+        const state = stateOf(item);
+        const days = Math.round((today - Date.parse(item.plan_kesin_hedef)) / 86400000);
+        let status = item.genel_durum || '';
+        if (state === 'late') status = days + ' gün gecikti';
+        if (state === 'waiting') status = days === 0 ? 'Bugün' : -days + ' gün kaldı';
+        if (state === 'done') status = 'Teslim edildi';
+        grouped.get(region).push(`<article data-unit="${esc(key)}" class="delivery-row manager-notes-pdf-card">
+            <div><strong>${esc(item.mahalle)}</strong> · ${esc(item.ilce)}
+                <small>${esc([item.muhendis,item.tekniker].filter(Boolean).join(' / '))}</small>
+                <small>22-A · ${esc(String(item.yirmi_iki_a || 0))}</small></div>
+            <div class="${state === 'late' ? 'text-rose-700' : 'text-slate-700'} font-bold">${target || 'Planlama yok'}
+                <small>${esc(status)}</small></div>
+            <div>${(notes.get(key) || []).join('')}
+                <button class="manager-note-controls text-xs font-bold text-blue-600" onclick="openManagerNoteForm('birim', ${esc(JSON.stringify(key))})">+ Birim notu ekle</button>
+            </div>
+        </article>`);
+    }
+    const regions = [...grouped].sort(([a],[b]) => a.localeCompare(b,'tr')).map(([name, rows]) =>
+        `<section class="manager-notes-section mb-5 rounded-xl overflow-hidden border">
+            <h3 class="px-4 py-3 font-black bg-indigo-50">${name} · ${rows.length} birim</h3>
+            ${rows.join('')}
+        </section>`).join('');
+    const header = `<div class="manager-notes-pdf-card rounded-xl bg-slate-900 text-white p-5 mb-5">
         <div class="flex flex-wrap justify-between gap-2 text-xs text-teal-200 font-bold">
             <span>YÖNETİCİ ÖZETİ · MERSİN KADASTRO GÜNCELLEME</span><span>${scope} · ${date}</span>
         </div>
@@ -55,7 +82,7 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
         </div>
         <div class="mt-3 rounded-full bg-slate-700 overflow-hidden"><div class="h-2 bg-teal-400" style="width:${percent}%"></div></div>
         ${overviewSearch.value.trim() ? '<p class="mt-2 text-xs">Arama · ' + esc(overviewSearch.value) + '</p>' : ''}
-    </div>
-    ${section('Geride kalan işler · Tüm aylar', late, 'bg-rose-100', 'Geciken teslim yok.')}
-    ${section(monthName + ' · Kalan teslimler', due, 'bg-amber-100', 'Bu ay için kalan teslim yok.')}`;
+        <p class="mt-3 text-xs text-teal-200">Tüm aylar · ${late.length} geciken · ${undated.length} planlaması olmayan birim</p>
+    </div>`;
+    return {header, regions};
 }
