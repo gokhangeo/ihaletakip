@@ -389,12 +389,17 @@
 <!-- Yönetici Özet Not Raporu -->
 <div id="managerNotesReportModal" class="fixed inset-0 bg-slate-900/60 z-[90] hidden flex items-center justify-center p-4 backdrop-blur-sm">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-7xl overflow-hidden flex flex-col">
-        <div class="p-3 border-b border-slate-200 flex flex-wrap gap-3 justify-between items-center bg-white">
-            <h3 class="font-extrabold text-xl text-indigo-950 flex items-center gap-2">
-                <i class="fas fa-clipboard-list text-indigo-600"></i> Yönetici Özeti
-            </h3>
+        <div class="p-3 border-b border-slate-200 bg-white">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="font-extrabold text-xl text-indigo-950 flex items-center gap-2">
+                    <i class="fas fa-clipboard-list text-indigo-600"></i> Yönetici Özeti
+                </h3>
+                <button onclick="closeManagerNotesReportModal()" aria-label="Yönetici özetini kapat" class="manager-close" title="Kapat">×</button>
+            </div>
             <div class="flex flex-wrap items-center gap-2 md:gap-3">
-                <select id="overviewMonth" aria-label="Teslim ayı" onchange="generateManagerNotesReport()" class="border rounded-lg p-2 text-xs font-bold"></select>
+                <label class="manager-month"><span>Teslim ayı</span>
+                    <select id="overviewMonth" onchange="generateManagerNotesReport()"></select>
+                </label>
                 <input type="search" id="overviewSearch" oninput="generateManagerNotesReport()" placeholder="Birim veya sorumlu ara" aria-label="Birim veya sorumlu ara" class="border rounded-lg p-2 text-xs w-40">
                 <button onclick="openManagerNoteForm()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold shadow-sm"><i class="fas fa-plus mr-1"></i>Not Ekle</button>
                 <button onclick="saveToGithub()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold shadow-sm"><i class="fas fa-cloud-upload-alt mr-1"></i>Kaydet</button>
@@ -409,7 +414,6 @@
                 <button onclick="exportManagerNotesToPDF()" class="bg-red-600 hover:bg-red-700 text-white px-3 md:px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-all">
                     <i class="fas fa-file-pdf text-sm"></i> <span class="hidden md:inline">PDF İndir</span><span class="md:hidden">PDF</span>
                 </button>
-                <button onclick="closeManagerNotesReportModal()" class="text-slate-400 hover:text-red-500 transition ml-1" title="Kapat"><i class="fas fa-times text-xl"></i></button>
             </div>
         </div>
         <div id="managerNoteForm" class="hidden p-4 border-b border-slate-200 bg-white shrink-0 max-h-[45vh] overflow-y-auto">
@@ -573,6 +577,10 @@
 </div>
 
 <style>
+.manager-close {width:36px;height:36px;border-radius:10px;background:#f1f5f9;color:#334155;font:26px/1 Arial}
+.manager-close:hover {background:#ffe4e6;color:#be123c}
+.manager-month {display:flex;align-items:center;gap:8px;background:#eef2ff;border:1px solid #818cf8;border-radius:9px;padding:0 10px;color:#3730a3;font-size:12px;font-weight:600}
+#overviewMonth {width:132px;height:36px;padding:0 4px;background:transparent;color:#1e1b4b;font-size:14px;font-weight:800;appearance:auto;cursor:pointer}
 #managerNotesReportModal>div {height:94vh;max-height:94dvh;max-width:1280px}
 #managerNotesReportModal .manager-notes-section h3, [data-manager-pdf-export] h3 {color:#334155;letter-spacing:.04em;font-size:14px}
 .delivery-row {display:grid;grid-template-columns: 28% 18% 1fr;gap:12px;background:white;border-bottom:1px solid #e2e8f0;padding:14px;font-size:13px;overflow-wrap:anywhere}
