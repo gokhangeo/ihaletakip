@@ -27,6 +27,24 @@ function prepareOverview() {
     document.getElementById('managerNotesReportPrintable').scrollTop = 0;
 }
 
+function overviewWaitingStage(item, today) {
+    const status = String(item.genel_durum || '').trim().toLocaleUpperCase('tr-TR');
+    if (['DEVİR YAPILDI', 'TESCİL AŞAMASINDA', 'TESCİLİ BİTTİ', 'İHALEDEN/PROGRAMDAN ÇIKARILDI'].includes(status)) return null;
+    const finalWait = status === 'KESİN ASKIDAN İNDİ. BEKLEMEDE';
+    const finalStage = finalWait || item.kesin_aski_tarihi || status === 'KESİN ASKIDA';
+    if (!finalStage && (item.komisyon_durum === 'Yapıldı' || status === 'KOMİSYON YAPILDI')) return null;
+    const start = finalStage ? item.kesin_aski_tarihi : item.bilgilendirme_tarihi;
+    const end = Date.parse(String(start || '').slice(0, 10)) + (finalStage ? 30 : 15) * 86400000;
+    const explicit = finalWait || (!finalStage && status.includes('KOMİSYON BEKLİYOR'));
+    if (!explicit && !(end <= today)) return null;
+    const days = (today - end) / 86400000;
+    return {
+        type: finalStage ? 'final' : 'commission',
+        label: finalStage ? 'Kesin Askıdan İndi. Beklemede' : 'Bilgilendirme İlanından İndi · Komisyon Bekliyor',
+        detail: end <= today ? `İlan bitişi · ${formatPlanningDate(new Date(end).toISOString().slice(0,10))} · ${days ? days + ' gündür bekliyor' : 'Bugün sona erdi'}` : ''
+    };
+}
+
 function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCompleted) {
     const esc = escapeNoteHtml;
     const notes = new Map();
@@ -58,38 +76,50 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
     const percent = total ? Math.round(100 * done / total) : 0;
     const monthName = overviewMonth.selectedOptions[0].text;
     const today = Date.parse(new Date().toLocaleDateString('sv-SE'));
+    const waiting = new Map();
+    for (const item of units) {
+        const stage = overviewWaitingStage(item, today);
+        if (stage) waiting.set(item, stage);
+    }
     const grouped = new Map();
     const seen = new Set();
-    for (const item of [...carried, ...late, ...due, ...transfers, ...undated]) {
+    for (const item of [...carried, ...late, ...due, ...transfers, ...undated, ...waiting.keys()]) {
         const key = String(item.sn);
         if (seen.has(key)) continue;
         const target = formatPlanningDate(item.plan_kesin_hedef);
         seen.add(key);
         const district = String(item.ilce || '').trim().toLocaleUpperCase('tr-TR');
         const region = Object.values(planningRegions).find(r => r.districts.includes(district))?.label || 'Diğer';
-        if (!grouped.has(region)) grouped.set(region, []);
+        if (!grouped.has(region)) grouped.set(region, {regular: [], final: [], commission: []});
+        const stage = waiting.get(item);
+        const type = stage?.type || 'regular';
+        const colorClass = stage ? 'wait-' + type : transfers.has(item) ? 'in-transfer' : '';
         const state = stateOf(item);
         const days = Math.round((today - Date.parse(item.plan_kesin_hedef)) / 86400000);
         let status = item.genel_durum || '';
         if (state === 'late') status = days + ' gün gecikti';
         if (state === 'waiting') status = days === 0 ? 'Bugün' : -days + ' gün kaldı';
         if (state === 'done') status = item.genel_durum || 'Teslim edildi';
-        grouped.get(region).push(`<article data-unit="${esc(key)}" class="delivery-row manager-notes-pdf-card ${transfers.has(item) ? 'in-transfer' : ''}">
+        const row = `<article data-unit="${esc(key)}" class="delivery-row manager-notes-pdf-card ${colorClass}">
             <div><strong>${esc(item.mahalle)}</strong> · ${esc(item.ilce)}
                 <small>${esc([item.muhendis,item.tekniker].filter(Boolean).join(' / '))}</small>
                 <small>22-A · ${esc(String(item.yirmi_iki_a || 0))}</small></div>
             <div class="${state === 'late' ? 'text-rose-700' : 'text-slate-700'} font-bold">${target || 'Planlama yok'}
-                <small>${esc(status)}</small>
+                <small>${esc(stage?.label || status)}</small>
+                ${stage?.detail ? '<small>' + esc(stage.detail) + '</small>' : ''}
                 ${carried.has(item) ? '<small style="color:#be123c">Önceki aylardan kalan</small>' : ''}</div>
             <div>${(notes.get(key) || []).join('')}
                 <button class="manager-note-controls text-xs font-bold text-blue-600" onclick="openManagerNoteForm('birim', ${esc(JSON.stringify(key))})">+ Birim notu ekle</button>
             </div>
-        </article>`);
+        </article>`;
+        const bucket = grouped.get(region)[type];
+        const heading = stage && !bucket.length ? `<h4 class="wait-title wait-${type}">${stage.label}</h4>` : '';
+        bucket.push(heading ? `<div class="manager-notes-pdf-card">${heading}${row}</div>` : row);
     }
     const regions = [...grouped].sort(([a],[b]) => a.localeCompare(b,'tr')).map(([name, rows]) =>
         `<section class="manager-notes-section mb-5 rounded-xl overflow-hidden border">
-            <h3 class="px-4 py-3 font-black bg-indigo-50">${name} · ${rows.length} birim</h3>
-            ${rows.join('')}
+            <h3 class="px-4 py-3 font-black bg-indigo-50">${name} · ${rows.regular.length + rows.final.length + rows.commission.length} birim</h3>
+            ${[...rows.regular, ...rows.final, ...rows.commission].join('')}
         </section>`).join('');
     const header = `<div class="manager-notes-pdf-card rounded-xl bg-slate-900 text-white p-5 mb-5">
         <div class="flex flex-wrap justify-between gap-2 text-xs text-teal-200 font-bold">
@@ -133,8 +163,10 @@ function exportOverviewExcel() {
     sheet['!cols'] = [26,16,24,24,24,9,19,32,32,70].map(wch => ({wch}));
     sheet['!autofilter'] = {ref: sheet['!ref']};
     for (let r = 0; r <= rows.length; r++) {
-        const green = rows[r-1]?.classList.contains('in-transfer');
-        const background = r === 0 ? '172554' : green ? 'DCFCE7' : 'FFFFFF';
+        const classes = rows[r-1]?.classList;
+        const green = classes?.contains('in-transfer');
+        const waitingColor = classes?.contains('wait-final') ? 'EDE9FE' : classes?.contains('wait-commission') ? 'FEF3C7' : 'FFFFFF';
+        const background = r === 0 ? '172554' : green ? 'DCFCE7' : waitingColor;
         columns.forEach((name, c) => {
             sheet[XLSX.utils.encode_cell({r,c})].s = {
                 fill: {patternType:'solid', fgColor:{rgb:background}},
