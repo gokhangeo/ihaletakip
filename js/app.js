@@ -3006,11 +3006,12 @@ function exportToExcel() {
 
 document.getElementById('globalSearch').addEventListener('input', () => renderTable());
 
-window.onload = () => {
+function restoreLogin() {
     const isLogged = localStorage.getItem('isLoggedIn');
     if (isLogged === 'true') {
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appContainer').classList.remove('hidden');
         fetchFromGithub(true);
     }
-};
+}
+restoreLogin();

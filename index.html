@@ -7,16 +7,16 @@
     
     <!-- Stil ve Fontlar -->
     <link rel="stylesheet" href="css/tailwind.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link media="print" onload="this.media='all'" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- PDF, Ekran Görüntüsü, Word ve Excel Kütüphaneleri -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://unpkg.com/docx@7.3.0/build/index.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script defer src="https://unpkg.com/docx@7.3.0/build/index.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <!-- Çok Sayfalı (Multi-sheet) Excel Çıktısı İçin SheetJS -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
     <link rel="stylesheet" href="css/app.css?v=20261214b">
 </head>
@@ -107,7 +107,6 @@
                     </div>
                 </div>
 
-                <button id="manager-panel" onclick="openManagerNotesReportModal()" class="bg-teal-700 text-white px-4 py-2 rounded-lg hover:bg-teal-800 text-sm font-bold shadow-sm whitespace-nowrap"><i class="fas fa-chart-line mr-1"></i> Yönetici Özeti</button>
                 <button onclick="openDocsModal()" class="bg-teal-600 text-white px-3 py-2 rounded-xl hover:bg-teal-700 transition flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap shadow-sm">
                     <i class="fas fa-file-pdf"></i> Genelgeler
                 </button>
@@ -334,13 +333,13 @@
 <!-- Not Raporu Modalı (İhale Firması & Birim Notları) -->
 <div id="notesReportModal" class="fixed inset-0 bg-slate-900/60 z-[70] hidden flex items-center justify-center p-4 backdrop-blur-sm">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-amber-50">
+        <div class="p-3 md:p-5 border-b border-slate-200 flex flex-wrap gap-2 justify-between items-center bg-amber-50">
             <h3 class="font-extrabold text-xl text-amber-900 flex items-center gap-2">
                 <i class="fas fa-comments text-amber-500"></i> Genel Not Raporu
             </h3>
             <div class="flex items-center gap-2 md:gap-3">
                 <button onclick="openManagerNotesReportModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 md:px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-all">
-                    <i class="fas fa-clipboard-list text-sm"></i> <span class="hidden md:inline">Yönetici Özeti</span><span class="md:hidden">Özet</span>
+                    <i class="fas fa-clipboard-list text-sm"></i> Yönetici Özeti
                 </button>
                 <button onclick="exportNotesToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 md:px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-all">
                     <i class="fas fa-file-excel text-sm"></i> <span class="hidden md:inline">Excel İndir</span><span class="md:hidden">Excel</span>
@@ -389,7 +388,7 @@
 
 <!-- Yönetici Özet Not Raporu -->
 <div id="managerNotesReportModal" class="fixed inset-0 bg-slate-900/60 z-[90] hidden flex items-center justify-center p-4 backdrop-blur-sm">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-7xl overflow-hidden flex flex-col h-[94vh]">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-7xl overflow-hidden flex flex-col">
         <div class="p-3 border-b border-slate-200 flex flex-wrap gap-3 justify-between items-center bg-white">
             <h3 class="font-extrabold text-xl text-indigo-950 flex items-center gap-2">
                 <i class="fas fa-clipboard-list text-indigo-600"></i> Yönetici Özeti
@@ -574,6 +573,7 @@
 </div>
 
 <style>
+#managerNotesReportModal>div {height:94vh;max-height:94dvh;max-width:1280px}
 #managerNotesReportModal .manager-notes-section h3, [data-manager-pdf-export] h3 {color:#334155;letter-spacing:.04em;font-size:14px}
 .delivery-row {display:grid;grid-template-columns: 28% 18% 1fr;gap:12px;background:white;border-bottom:1px solid #e2e8f0;padding:14px;font-size:13px;overflow-wrap:anywhere}
 .delivery-row small {display:block;color:#526278;margin-top:4px;font-size:11px}
@@ -584,8 +584,8 @@
 #managerNotesReportModal .delivery-row>div:last-child {grid-column:1/-1}
 }
 </style>
-<script src="js/app.js?v=20261229f"></script>
-<script src="js/overview.js?v=20261229f"></script>
+<script src="js/app.js?v=20261229g"></script>
+<script src="js/overview.js?v=20261229g"></script>
 
 </body>
 </html>
