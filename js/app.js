@@ -936,7 +936,7 @@ function closeManagerNotesReportModal() {
 function populateManagerNoteUnits() {
     const select = document.getElementById('managerNoteUnit');
     const previousValue = select.value;
-    select.innerHTML = getRegionFilteredData().map(item => `<option value="${escapeNoteHtml(item.sn)}">${escapeNoteHtml(item.ilce || '')} — ${escapeNoteHtml(item.mahalle || '')}</option>`).join('');
+    select.innerHTML = overviewUnits().map(item => `<option value="${escapeNoteHtml(item.sn)}">${escapeNoteHtml(item.ilce || '')} — ${escapeNoteHtml(item.mahalle || '')}</option>`).join('');
     if (Array.from(select.options).some(option => option.value === previousValue)) select.value = previousValue;
 }
 
@@ -1010,7 +1010,7 @@ function generateManagerNotesReport() {
     normalizeFirmaNoteData();
     const hideCompleted = document.getElementById('managerHideCompleted')?.checked === true;
     const search = overviewSearch.value.trim().toLocaleLowerCase('tr-TR');
-    const reportData = getRegionFilteredData().filter(item =>
+    const reportData = overviewUnits().filter(item =>
         [item.ilce, item.mahalle, item.muhendis, item.tekniker].join(' ').toLocaleLowerCase('tr-TR').includes(search));
     const reportUnitSns = new Set(reportData.map(item => String(item.sn)));
     const latestOnly = document.getElementById('managerLatestOnly').checked;
@@ -1033,12 +1033,7 @@ function generateManagerNotesReport() {
         .sort(({ item: a }, { item: b }) => `${a.ilce || ''}-${a.mahalle || ''}`.localeCompare(`${b.ilce || ''}-${b.mahalle || ''}`, 'tr'));
     const visibleUnitNotes = unitNotes.filter(({ rows }) => !hideCompleted || rows.some(row => !row.done));
     const reportDate = new Date().toLocaleDateString('tr-TR');
-    const reportScope = !activeRegionFilter
-        ? 'Tüm bölgeler'
-        : activeRegionFilter.includes('ANAMUR')
-            ? 'Anamur - Bozyazı Bölgesi'
-            : 'Silifke - Gülnar - Aydıncık Bölgesi';
-
+    const reportScope = overviewRegion.selectedOptions[0].text;
     const firmaUnitNotes = firmaNotes.filter(note => note.tur === 'birim' && (!hideCompleted || !note.tamamlandi));
     const delivery = renderDeliveryOverview(reportData, reportScope, reportDate, visibleUnitNotes, firmaUnitNotes, hideCompleted);
     container.innerHTML = `

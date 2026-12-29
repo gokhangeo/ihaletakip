@@ -397,6 +397,9 @@
                 <button onclick="closeManagerNotesReportModal()" aria-label="Yönetici özetini kapat" class="manager-close" title="Kapat">×</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 md:gap-3">
+                <label class="manager-month"><span>Bölge</span>
+                    <select id="overviewRegion" onchange="populateManagerNoteUnits(); generateManagerNotesReport()"><option value="">Tüm bölgeler</option></select>
+                </label>
                 <label class="manager-month"><span>Teslim ayı</span>
                     <select id="overviewMonth" onchange="generateManagerNotesReport()"></select>
                 </label>
@@ -411,6 +414,10 @@
                     <input type="checkbox" id="managerHideCompleted" onchange="generateManagerNotesReport()" class="w-4 h-4 accent-indigo-600 cursor-pointer">
                     <span class="hidden sm:inline">Tamamlananları gizle</span><span class="sm:hidden">Bitenleri gizle</span>
                 </label>
+                <label class="flex items-center gap-2 border border-indigo-200 text-indigo-800 px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">
+                    <input type="checkbox" id="overviewWithNotes" onchange="generateManagerNotesReport()" class="w-4 h-4 accent-indigo-600"> Notu olmayanları gizle
+                </label>
+                <button onclick="exportOverviewExcel()" class="bg-emerald-600 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fas fa-file-excel"></i> Excel İndir</button>
                 <button onclick="exportManagerNotesToPDF()" class="bg-red-600 hover:bg-red-700 text-white px-3 md:px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-all">
                     <i class="fas fa-file-pdf text-sm"></i> <span class="hidden md:inline">PDF İndir</span><span class="md:hidden">PDF</span>
                 </button>
@@ -580,10 +587,14 @@
 .manager-close {width:36px;height:36px;border-radius:10px;background:#f1f5f9;color:#334155;font:26px/1 Arial}
 .manager-close:hover {background:#ffe4e6;color:#be123c}
 .manager-month {display:flex;align-items:center;gap:8px;background:#eef2ff;border:1px solid #818cf8;border-radius:9px;padding:0 10px;color:#3730a3;font-size:12px;font-weight:600}
-#overviewMonth {width:132px;height:36px;padding:0 4px;background:transparent;color:#1e1b4b;font-size:14px;font-weight:800;appearance:auto;cursor:pointer}
+#overviewRegion, #overviewMonth {width:132px;height:36px;padding:0 4px;background:transparent;color:#1e1b4b;font-size:14px;font-weight:800;appearance:auto;cursor:pointer}
 #managerNotesReportModal>div {height:94vh;max-height:94dvh;max-width:1280px}
 #managerNotesReportModal .manager-notes-section h3, [data-manager-pdf-export] h3 {color:#334155;letter-spacing:.04em;font-size:14px}
 .delivery-row {display:grid;grid-template-columns: 28% 18% 1fr;gap:12px;background:white;border-bottom:1px solid #e2e8f0;padding:14px;font-size:13px;overflow-wrap:anywhere}
+#overviewRegion {width:186px}
+.delivery-row.in-transfer {background:#ecfdf5;border-left:4px solid #059669}
+.delivery-row.in-transfer div, .delivery-row.in-transfer small {color:#065f46}
+#managerNotesReportModal>div>div:first-child {max-height:42dvh;overflow:auto;flex-shrink:0}
 .delivery-row small {display:block;color:#526278;margin-top:4px;font-size:11px}
 @media(max-width:680px){
 #managerNotesReportModal {padding:0}
@@ -592,8 +603,8 @@
 #managerNotesReportModal .delivery-row>div:last-child {grid-column:1/-1}
 }
 </style>
-<script src="js/app.js?v=20261229j"></script>
-<script src="js/overview.js?v=20261229j"></script>
+<script src="js/app.js?v=20261229k"></script>
+<script src="js/overview.js?v=20261229k"></script>
 
 </body>
 </html>
