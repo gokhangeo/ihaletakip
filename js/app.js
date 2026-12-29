@@ -921,6 +921,7 @@ function getRegionFilteredData() {
 
 function openManagerNotesReportModal() {
     normalizeFirmaNoteData();
+    prepareOverview();
     populateManagerNoteUnits();
     updateManagerNoteScope();
     closeManagerNoteForm();
@@ -1008,11 +1009,13 @@ function generateManagerNotesReport() {
 
     normalizeFirmaNoteData();
     const hideCompleted = document.getElementById('managerHideCompleted')?.checked === true;
-    const reportData = getRegionFilteredData();
+    const search = overviewSearch.value.trim().toLocaleLowerCase('tr-TR');
+    const reportData = getRegionFilteredData().filter(item =>
+        [item.ilce, item.mahalle, item.muhendis, item.tekniker].join(' ').toLocaleLowerCase('tr-TR').includes(search));
     const reportUnitSns = new Set(reportData.map(item => String(item.sn)));
     const latestOnly = document.getElementById('managerLatestOnly').checked;
     const sortedFirmaNotes = [...(yatirimData.firmaNotKayitlari || [])]
-        .filter(note => note.tur !== 'birim' || reportUnitSns.has(String(note.birimSn)))
+        .filter(note => note.tur === 'birim' ? reportUnitSns.has(String(note.birimSn)) : !search)
         .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
     const firmaNotes = latestOnly
         ? Array.from(new Map(sortedFirmaNotes.map(note => [
@@ -1087,7 +1090,8 @@ function generateManagerNotesReport() {
 
     const empty = (message) => `<div class="manager-notes-pdf-card bg-white rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-xs font-medium text-slate-400" style="break-inside: avoid; page-break-inside: avoid;">${message}</div>`;
     container.innerHTML = `
-        <div class="text-center mb-7 manager-notes-pdf-card" style="break-inside: avoid; page-break-inside: avoid;"><div class="text-[11px] font-black tracking-[0.22em] text-indigo-600 mb-2">YÖNETİCİ ÖZET NOT RAPORU</div><h2 class="text-xl font-black text-slate-900 uppercase">Mersin İli Kadastro Güncelleme Çalışmaları</h2><p class="text-xs text-slate-500 font-medium mt-2">${reportScope} · ${latestOnly ? 'Son eklenen notlar' : 'Tüm firma ve birim notları'}${hideCompleted ? ' · Yalnızca bekleyenler' : ''} · ${reportDate}</p></div>
+        ${renderDeliveryOverview(reportData, reportScope, reportDate, visibleUnitNotes, firmaUnitNotes, hideCompleted)}
+        <h3 class="text-lg font-black text-slate-800 mb-3">${latestOnly ? 'Son notlar' : 'Tüm notlar'}${hideCompleted ? ' · Yalnızca bekleyenler' : ''}</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-7 manager-notes-pdf-card" style="break-inside: avoid; page-break-inside: avoid;"><div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-indigo-700">Toplam Not</div><div class="text-2xl font-black text-indigo-800 mt-1">${totalNotes}</div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-emerald-700">Tamamlanan</div><div class="text-2xl font-black text-emerald-800 mt-1">${completedNotes}</div></div><div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-amber-700">Bekleyen</div><div class="text-2xl font-black text-amber-800 mt-1">${pendingNotes}</div></div><div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-blue-700">Notlu Birim</div><div class="text-2xl font-black text-blue-800 mt-1">${unitNotes.length}</div></div></div>
         <section class="manager-notes-section mb-6"><h3 class="text-xs font-black tracking-widest text-slate-400 uppercase mb-3"><i class="fas fa-building text-indigo-500 mr-1"></i> Firma Genel Notları</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${firmaGeneralNotes.length ? firmaGeneralNotes.map(renderFirmaCard).join('') : empty('Genel firma notu bulunmuyor.')}</div></section>
         <section class="manager-notes-section mb-6"><h3 class="text-xs font-black tracking-widest text-slate-400 uppercase mb-3"><i class="fas fa-briefcase text-violet-500 mr-1"></i> Firmaya Ait Birim Notları</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${firmaUnitNoteGroups.length ? firmaUnitNoteGroups.map(renderFirmaUnitCard).join('') : empty('Firmaya ait birim notu bulunmuyor.')}</div></section>
@@ -1170,7 +1174,7 @@ async function exportManagerNotesToPDF() {
             pdf.setTextColor(100, 116, 139);
             pdf.text(`${index + 1} / ${slices.length}`, pdf.internal.pageSize.getWidth() / 2, pdf.internal.pageSize.getHeight() - 3, { align: 'center' });
         });
-        pdf.save(`Yonetici_Ozet_Not_Raporu_${new Date().toLocaleDateString('tr-TR')}.pdf`);
+        pdf.save(`Yonetici_Ozeti_${overviewMonth.value}_${new Date().toLocaleDateString('tr-TR')}.pdf`);
         showToast('Başarılı', 'Yönetici özet not raporu PDF olarak indirildi.', 'success');
     } catch (err) {
         console.error('Yönetici özet not raporu PDF hatası:', err);
