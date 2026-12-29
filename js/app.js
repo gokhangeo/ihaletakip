@@ -585,6 +585,10 @@ function getPlanningMonthlyData() {
     const units = getPlanningRegionData().filter(item =>
         (!engineer || item.muhendis === engineer) &&
         (!search || `${item.ilce || ''} ${item.mahalle || ''}`.toLocaleLowerCase('tr-TR').includes(search)));
+    return summarizeMonthlyTargets(units);
+}
+
+function summarizeMonthlyTargets(units) {
     const withTarget = units.filter(item => /^\d{4}-\d{2}-\d{2}/.test(String(item.plan_kesin_hedef || '')));
     const now = new Date();
     const pad = value => String(value).padStart(2, '0');
