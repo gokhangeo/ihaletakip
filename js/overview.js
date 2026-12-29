@@ -40,7 +40,7 @@ function overviewWaitingStage(item, today) {
     const days = (today - end) / 86400000;
     return {
         type: finalStage ? 'final' : 'commission',
-        label: finalStage ? 'Kesin Askıdan İndi. Beklemede' : 'Bilgilendirme İlanından İndi · Komisyon Bekliyor',
+        start: formatPlanningDate(String(start || "").slice(0, 10)),
         detail: end <= today ? `İlan bitişi · ${formatPlanningDate(new Date(end).toISOString().slice(0,10))} · ${days ? days + ' gündür bekliyor' : 'Bugün sona erdi'}` : ''
     };
 }
@@ -100,26 +100,46 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
         if (state === 'late') status = days + ' gün gecikti';
         if (state === 'waiting') status = days === 0 ? 'Bugün' : -days + ' gün kaldı';
         if (state === 'done') status = item.genel_durum || 'Teslim edildi';
-        const row = `<article data-unit="${esc(key)}" class="delivery-row manager-notes-pdf-card ${colorClass}">
-            <div><strong>${esc(item.mahalle)}</strong> · ${esc(item.ilce)}
+        const location = stage
+            ? `<div class="wait-place"><i class="fas fa-map-marker-alt"></i> ${esc(item.ilce)} – ${esc(item.mahalle)}
+                ${stage.start ? `<span title="İlan başlangıcı">(${stage.start})</span>` : ''}</div>
+                <div><small>${esc(stage.detail)}</small>
+                    <small>${esc([item.muhendis, item.tekniker].filter(Boolean).join(' / '))} · 22-A · ${esc(String(item.yirmi_iki_a || 0))}</small>
+                    ${target ? `<small>Teslim hedefi · ${target}</small>` : ''}</div>`
+            : `            <div><strong>${esc(item.mahalle)}</strong> · ${esc(item.ilce)}
                 <small>${esc([item.muhendis,item.tekniker].filter(Boolean).join(' / '))}</small>
                 <small>22-A · ${esc(String(item.yirmi_iki_a || 0))}</small></div>
             <div class="${state === 'late' ? 'text-rose-700' : 'text-slate-700'} font-bold">${target || 'Planlama yok'}
-                <small>${esc(stage?.label || status)}</small>
-                ${stage?.detail ? '<small>' + esc(stage.detail) + '</small>' : ''}
-                ${carried.has(item) ? '<small style="color:#be123c">Önceki aylardan kalan</small>' : ''}</div>
+                <small>${esc(status)}</small>
+                ${carried.has(item) ? '<small style="color:#be123c">Önceki aylardan kalan</small>' : ''}</div>`;
+        const row = `<article data-unit="${esc(key)}" class="delivery-row manager-notes-pdf-card ${colorClass}">
+            ${location}
             <div>${(notes.get(key) || []).join('')}
                 <button class="manager-note-controls text-xs font-bold text-blue-600" onclick="openManagerNoteForm('birim', ${esc(JSON.stringify(key))})">+ Birim notu ekle</button>
             </div>
         </article>`;
-        const bucket = grouped.get(region)[type];
-        const heading = stage && !bucket.length ? `<h4 class="wait-title wait-${type}">${stage.label}</h4>` : '';
-        bucket.push(heading ? `<div class="manager-notes-pdf-card">${heading}${row}</div>` : row);
+        grouped.get(region)[type].push(row);
+    }
+    function warningPanel(rows, type) {
+        if (!rows.length) return '';
+        const final = type === 'final';
+        const title = final ? 'Kesin Askıdan İndi. Beklemede' : 'Bilgilendirme İlanından İndi · Komisyon Bekliyor';
+        const detail = final
+            ? '30 günlük askı süresi doldu. Devir yapılması bekleniyor.'
+            : '15 günlük bilgilendirme süresi doldu. Komisyon kararı bekleniyor.';
+        return `<div class="wait-panel wait-${type} manager-notes-pdf-card">
+            <div class="wait-title"><i class="fas ${final ? 'fa-sign-out-alt' : 'fa-gavel'}"></i>
+                <h4>${title}</h4><b>${rows.length} birim</b><span>${detail}</span>
+            </div>
+            <div class="wait-list">${rows.join('')}</div>
+        </div>`;
     }
     const regions = [...grouped].sort(([a],[b]) => a.localeCompare(b,'tr')).map(([name, rows]) =>
         `<section class="manager-notes-section mb-5 rounded-xl overflow-hidden border">
             <h3 class="px-4 py-3 font-black bg-indigo-50">${name} · ${rows.regular.length + rows.final.length + rows.commission.length} birim</h3>
-            ${[...rows.regular, ...rows.final, ...rows.commission].join('')}
+            ${rows.regular.join('')}
+            ${warningPanel(rows.final, 'final')}
+            ${warningPanel(rows.commission, 'commission')}
         </section>`).join('');
     const header = `<div class="manager-notes-pdf-card rounded-xl bg-slate-900 text-white p-5 mb-5">
         <div class="flex flex-wrap justify-between gap-2 text-xs text-teal-200 font-bold">
@@ -154,7 +174,8 @@ function exportOverviewExcel() {
         const region = row.closest('section').querySelector('h3').textContent.split(' · ')[0];
         const notes = [...row.querySelectorAll('p')].map(p =>
             (p.classList.contains('line-through') ? '✓ ' : '') + p.textContent).join('\n');
-        const tracking = [...row.children[1].querySelectorAll('small')].map(el => el.textContent).join(' · ');
+        const alert = row.closest('.wait-panel');
+        const tracking = alert ? [alert.querySelector('h4').textContent, row.querySelector('.wait-place span')?.textContent, row.children[1].firstElementChild.textContent].filter(Boolean).join(' · ') : [...row.children[1].querySelectorAll('small')].map(el => el.textContent).join(' · ');
         return [region, item.ilce, item.mahalle, item.muhendis, item.tekniker, item.yirmi_iki_a ?? 0,
             formatPlanningDate(item.plan_kesin_hedef) || 'Planlama yok', item.genel_durum,
             tracking === item.genel_durum ? '' : tracking, notes].map(value => value ?? '');

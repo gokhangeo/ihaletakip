@@ -592,11 +592,18 @@
 #managerNotesReportModal .manager-notes-section h3, [data-manager-pdf-export] h3 {color:#334155;letter-spacing:.04em;font-size:14px}
 .delivery-row {display:grid;grid-template-columns: 28% 18% 1fr;gap:12px;background:white;border-bottom:1px solid #e2e8f0;padding:14px;font-size:13px;overflow-wrap:anywhere}
 #overviewRegion {width:186px}
-.wait-final {background:#f5f3ff;color:#5b21b6;border-left:4px solid #7c3aed}
-.wait-commission {background:#fffbeb;color:#92400e;border-left:4px solid #d97706}
-.wait-title {padding:10px 14px;font-size:14px;font-weight:800}
-.wait-title.wait-final {background:#ede9fe}
-.wait-title.wait-commission {background:#fef3c7}
+.wait-panel {padding:14px 16px;margin:12px;border:1px solid var(--edge);background:var(--tint);color:var(--ink);border-radius:13px}
+.wait-final {--ink:#6d28d9;--edge:#c4b5fd;--tint:#f5f3ff;--pill:#ede9fe}
+.wait-commission {--ink:#92400e;--edge:#fcd34d;--tint:#fffbeb;--pill:#fef3c7}
+.wait-title,.wait-list {display:flex;flex-wrap:wrap;gap:8px}
+.wait-title {align-items:center;font-size:15px;font-weight:800;margin-bottom:10px}
+.wait-title b {border-radius:20px;padding:4px 9px;background:var(--pill);font-size:12px}
+.wait-title span {font-size:12px;font-weight:500}
+.wait-list .delivery-row {display:block;flex:1 1 265px;min-width:0;border:1px solid var(--edge);border-radius:8px;font-size:12px;padding:10px}
+.wait-place {font-weight:800;color:#475569}
+.wait-place i {color:var(--ink)}
+.wait-place span {color:#64748b;font-weight:600}
+.wait-list .delivery-row>div:last-child {margin-top:7px}
 .delivery-row.in-transfer {background:#ecfdf5;border-left:4px solid #059669}
 .delivery-row.in-transfer div, .delivery-row.in-transfer small {color:#065f46}
 #managerNotesReportModal>div>div:first-child {max-height:42dvh;overflow:auto;flex-shrink:0}
@@ -609,7 +616,7 @@
 }
 </style>
 <script src="js/app.js?v=20261229k"></script>
-<script src="js/overview.js?v=20261229m"></script>
+<script src="js/overview.js?v=20261229n"></script>
 
 </body>
 </html>
