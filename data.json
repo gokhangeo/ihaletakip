@@ -971,7 +971,8 @@
       false
     ],
     "notlar": "[23.09.2026] Değerlendirme devam ediyor\n[22.12.2026] Değerlendirme devam ediyor",
-    "plan_personel_hedef": "2027-01-25"
+    "plan_personel_hedef": "2027-01-25",
+    "plan_kesin_hedef": "2027-01-25"
   },
   {
     "sn": 34,
@@ -1045,7 +1046,8 @@
       false
     ],
     "notlar": "[22.07.2026] Meskun alanın kıymetlendirmesi tamamlandı(Firma)\n[29.07.2026] Sadece görüntü geldi(Tekn.) Yersel ölçülüyor\n[22.12.2026] Değerlendirme devam ediyor",
-    "plan_personel_hedef": "2027-01-25"
+    "plan_personel_hedef": "2027-01-25",
+    "plan_kesin_hedef": "2027-01-25"
   },
   {
     "sn": 37,
@@ -1203,7 +1205,8 @@
     ],
     "notlar": "[23.09.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[05.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Kontrol yapılıyor(Kont. Mem.)\n[09.12.2026]  14.12.2026 firmaya teslim edilecek\n[22.12.2026] Askı ilanına hazırlanıyor",
     "degerlendirme_durum": "Devam Ediyor",
-    "plan_personel_hedef": "2026-12-14"
+    "plan_personel_hedef": "2026-12-14",
+    "plan_kesin_hedef": "2026-12-14"
   },
   {
     "sn": 43,
@@ -1340,7 +1343,8 @@
       false
     ],
     "notlar": "[22.10.2026] Değerlendirme tamamlandı(Tekn.) Arazi kontrolü yapılacak\n[05.11.2026] Müh. kontrolünde. Arazi kontrolü yapılacak\n[26.11.2026] Firmaya teslim edildi\n[09.12.2026] Kroki kontrol ediliyor\n[22.12.2026] Firmaya teslim edildi",
-    "plan_personel_hedef": "2026-12-22"
+    "plan_personel_hedef": "2026-12-22",
+    "plan_kesin_hedef": "2026-12-22"
   },
   {
     "sn": 49,
@@ -1399,7 +1403,8 @@
     ],
     "notlar": "[22.10.2026] Kıymetlendirme bekliyor\n[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Kıymetlendirme geldi\n[09.12.2026] Arazi ölçüsü yapıldı değerlendirme %90 tamam. Tekn. verilecek\n[22.12.2026] Firmaya teslim edilecek",
     "ucus_kiymet_durum": "Yapıldı",
-    "plan_personel_hedef": "2026-12-22"
+    "plan_personel_hedef": "2026-12-22",
+    "plan_kesin_hedef": "2026-12-22"
   },
   {
     "sn": 51,
@@ -1433,7 +1438,8 @@
     "notlar": "[26.08.2026] Değerlendirmeye başlanıldı(Kont. Mem.)\n[03.09.2026] Değerlendirme tamam meskun kaldı arazi bekleniyor\n[23.09.2026] Meskun bekleniyor\n[30.09.2026] Meskun yapıldı.\n[22.10.2026] Değerlendirme %80 tamamlandı.(Tekn.)\n[05.11.2026] Arazi kontrolü yapılıyor\n[26.11.2026] Değerlendirme tamam tekn. son kontrolü yapıyor\n[04.12.2026] Alan çevriliyor firmaya teslim edildi.\n[09.12.2026] Firma askıya hazırlıyor",
     "ucus_kiymet_durum": "Yapıldı",
     "degerlendirme_durum": "Devam Ediyor",
-    "plan_personel_hedef": "2026-12-09"
+    "plan_personel_hedef": "2026-12-09",
+    "plan_kesin_hedef": "2026-12-09"
   },
   {
     "sn": 52,
@@ -1494,7 +1500,8 @@
     ],
     "notlar": "[04.08.2026] Altlık kontrol ediliyor. 13.08.2026 tarihin kadar altlık kont. tamamlanarak değerlendirmeye başlanılması.\n[26.08.2026] Değerlendirme devam ediyor\n[22.10.2026] Değerlendirme tamamlama aşamasına geldi.[05.11.2026] Değerlendirme tamamlandı (4 parsel görüş sorulacak)\n[26.11.2026] Firmaya teslim edildi\n[09.12.2026] Mükerrer parseller rapor tutulacak\n[22.12.2026] Askı ilanına hazırlanıyor",
     "degerlendirme_durum": "Yapıldı",
-    "plan_personel_hedef": "2026-11-26"
+    "plan_personel_hedef": "2026-11-26",
+    "plan_kesin_hedef": "2026-11-26"
   },
   {
     "sn": 54,
