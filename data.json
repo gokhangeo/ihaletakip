@@ -1274,7 +1274,8 @@
       false,
       false
     ],
-    "notlar": "[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Değerlendirme devam ediyor.(Tekn.)\n[09.12.2026] Arazi ölçüsü yapılıyor(Tekn.)\n[22.12.2026] Değerlendirme devam ediyor"
+    "notlar": "[05.11.2026] Kıymetlendirme bekliyor\n[26.11.2026] Değerlendirme devam ediyor.(Tekn.)\n[09.12.2026] Arazi ölçüsü yapılıyor(Tekn.)\n[22.12.2026] Değerlendirme devam ediyor",
+    "plan_personel_hedef": "2027-01-15"
   },
   {
     "sn": 46,
@@ -1469,7 +1470,8 @@
     ],
     "notlar": "[23.09.2026] Değerlendirme devam ediyor(Tekn.)\n[22.10.2026] Değerlendirme %50 tamamlandı(Tekn.)\n[05.11.2026] Değerlendirme %70 tamamlandı(Tekn.)\n[26.11.2026] Arazi kontrolü yapıacak(Tekn.)\n[09.12.2026] Arazi kontrolü yapılıyor",
     "degerlendirme_durum": "Devam Ediyor",
-    "plan_personel_hedef": "2027-01-15"
+    "plan_personel_hedef": "2027-01-15",
+    "plan_kesin_hedef": "2027-01-15"
   },
   {
     "sn": 53,
