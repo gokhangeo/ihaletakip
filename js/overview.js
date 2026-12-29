@@ -62,7 +62,15 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
     }
     for (const note of firmNotes) addNote(note.birimSn, 'Firma', note.text, note.tamamlandi, note.id);
 
-    if (overviewWithNotes.checked) units = units.filter(item => notes.has(String(item.sn)));
+    const today = Date.parse(new Date().toLocaleDateString('sv-SE'));
+    const waiting = new Map();
+    for (const item of units) {
+        const stage = overviewWaitingStage(item, today);
+        if (stage) waiting.set(item, stage);
+    }
+    if (overviewWithNotes.checked) {
+        units = units.filter(item => waiting.has(item) || notes.has(String(item.sn)));
+    }
     const transfers = new Set(units.filter(item => !item.kesin_aski_tarihi &&
         transferStages.has(String(item.genel_durum || '').trim().toLocaleUpperCase('tr-TR'))));
     const { months, stateOf, undated } = summarizeMonthlyTargets(units);
@@ -75,12 +83,6 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
     const done = selected?.done || 0;
     const percent = total ? Math.round(100 * done / total) : 0;
     const monthName = overviewMonth.selectedOptions[0].text;
-    const today = Date.parse(new Date().toLocaleDateString('sv-SE'));
-    const waiting = new Map();
-    for (const item of units) {
-        const stage = overviewWaitingStage(item, today);
-        if (stage) waiting.set(item, stage);
-    }
     const grouped = new Map();
     const seen = new Set();
     for (const item of [...carried, ...late, ...due, ...transfers, ...undated, ...waiting.keys()]) {
@@ -114,7 +116,7 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
                 ${carried.has(item) ? '<small style="color:#be123c">Önceki aylardan kalan</small>' : ''}</div>`;
         const row = `<article data-unit="${esc(key)}" class="delivery-row manager-notes-pdf-card ${colorClass}">
             ${location}
-            <div>${(notes.get(key) || []).join('')}
+            <div>${stage && hideCompleted ? '' : (notes.get(key) || []).join('')}
                 <button class="manager-note-controls text-xs font-bold text-blue-600" onclick="openManagerNoteForm('birim', ${esc(JSON.stringify(key))})">+ Birim notu ekle</button>
             </div>
         </article>`;
