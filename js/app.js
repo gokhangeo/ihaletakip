@@ -1015,7 +1015,7 @@ function generateManagerNotesReport() {
     const reportUnitSns = new Set(reportData.map(item => String(item.sn)));
     const latestOnly = document.getElementById('managerLatestOnly').checked;
     const sortedFirmaNotes = [...(yatirimData.firmaNotKayitlari || [])]
-        .filter(note => note.tur === 'birim' ? reportUnitSns.has(String(note.birimSn)) : !search)
+        .filter(note => note.tur === 'birim' && reportUnitSns.has(String(note.birimSn)))
         .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
     const firmaNotes = latestOnly
         ? Array.from(new Map(sortedFirmaNotes.map(note => [
@@ -1032,12 +1032,6 @@ function generateManagerNotesReport() {
     }).filter(group => group.rows.length)
         .sort(({ item: a }, { item: b }) => `${a.ilce || ''}-${a.mahalle || ''}`.localeCompare(`${b.ilce || ''}-${b.mahalle || ''}`, 'tr'));
     const visibleUnitNotes = unitNotes.filter(({ rows }) => !hideCompleted || rows.some(row => !row.done));
-    const totalUnitLines = unitNotes.reduce((total, group) => total + group.rows.length, 0);
-    const completedUnitLines = unitNotes.reduce((total, group) => total + group.rows.filter(row => row.done).length, 0);
-    const completedFirmaNotes = firmaNotes.filter(note => note.tamamlandi).length;
-    const totalNotes = totalUnitLines + firmaNotes.length;
-    const completedNotes = completedUnitLines + completedFirmaNotes;
-    const pendingNotes = totalNotes - completedNotes;
     const reportDate = new Date().toLocaleDateString('tr-TR');
     const reportScope = !activeRegionFilter
         ? 'Tüm bölgeler'
@@ -1045,26 +1039,10 @@ function generateManagerNotesReport() {
             ? 'Anamur - Bozyazı Bölgesi'
             : 'Silifke - Gülnar - Aydıncık Bölgesi';
 
-    const statusBadge = (isComplete) => isComplete
-        ? '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-1 text-[10px] font-black"><i class="fas fa-check"></i> Tamamlandı</span>'
-        : '<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-700 border border-amber-200 px-2 py-1 text-[10px] font-black"><i class="fas fa-clock"></i> Bekliyor</span>';
-    const formatText = (text) => escapeNoteHtml(text || '').replace(/\n/g, '<br>');
-    const firmaGeneralNotes = firmaNotes.filter(note => note.tur !== 'birim' && (!hideCompleted || !note.tamamlandi));
     const firmaUnitNotes = firmaNotes.filter(note => note.tur === 'birim' && (!hideCompleted || !note.tamamlandi));
-    const renderFirmaCard = (note, index) => {
-        return `<div class="manager-notes-pdf-card bg-white border border-slate-200 rounded-lg p-3 shadow-sm" style="break-inside: avoid; page-break-inside: avoid;">
-            <div class="flex items-start justify-between gap-2 mb-1"><div><div class="text-[10px] uppercase tracking-wider font-black text-indigo-600">Genel Firma Notu</div><div class="text-[10px] text-slate-400 font-bold mt-0.5">${getFirmaNoteDate(note.text) || 'Tarihsiz'} · Firma notu ${index + 1}</div></div><div class="flex flex-wrap justify-end items-center gap-2">${statusBadge(note.tamamlandi)}${renderManagerNoteActions(note.id)}</div></div>
-            <div class="text-[12px] leading-snug font-medium ${note.tamamlandi ? 'text-slate-400 line-through' : 'text-slate-700'}">${formatText(note.text)}</div>
-        </div>`;
-    };
-
     const delivery = renderDeliveryOverview(reportData, reportScope, reportDate, visibleUnitNotes, firmaUnitNotes, hideCompleted);
-    const empty = (message) => `<div class="manager-notes-pdf-card bg-white rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-xs font-medium text-slate-400" style="break-inside: avoid; page-break-inside: avoid;">${message}</div>`;
     container.innerHTML = `
         ${delivery.header}
-        <h3 class="text-lg font-black text-slate-800 mb-3">${latestOnly ? 'Son notlar' : 'Tüm notlar'}${hideCompleted ? ' · Yalnızca bekleyenler' : ''}</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-7 manager-notes-pdf-card" style="break-inside: avoid; page-break-inside: avoid;"><div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-indigo-700">Toplam Not</div><div class="text-2xl font-black text-indigo-800 mt-1">${totalNotes}</div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-emerald-700">Tamamlanan</div><div class="text-2xl font-black text-emerald-800 mt-1">${completedNotes}</div></div><div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-amber-700">Bekleyen</div><div class="text-2xl font-black text-amber-800 mt-1">${pendingNotes}</div></div><div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-center"><div class="text-[10px] font-bold uppercase text-blue-700">Notlu Birim</div><div class="text-2xl font-black text-blue-800 mt-1">${unitNotes.length}</div></div></div>
-        <section class="manager-notes-section mb-6"><h3 class="text-xs font-black tracking-widest text-slate-400 uppercase mb-3"><i class="fas fa-building text-indigo-500 mr-1"></i> Firma Genel Notları</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${firmaGeneralNotes.length ? firmaGeneralNotes.map(renderFirmaCard).join('') : empty('Genel firma notu bulunmuyor.')}</div></section>
         ${delivery.regions}`;
 }
 

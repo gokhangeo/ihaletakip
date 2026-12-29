@@ -42,11 +42,10 @@ function renderDeliveryOverview(units, scope, date, unitNotes, firmNotes, hideCo
     const today = Date.parse(new Date().toLocaleDateString('sv-SE'));
     const grouped = new Map();
     const seen = new Set();
-    for (const item of [...carried, ...late, ...due, ...undated, ...units]) {
+    for (const item of [...carried, ...late, ...due, ...undated]) {
         const key = String(item.sn);
         if (seen.has(key)) continue;
         const target = formatPlanningDate(item.plan_kesin_hedef);
-        if (target && !carried.has(item) && !late.includes(item) && !due.includes(item) && !notes.has(key)) continue;
         seen.add(key);
         const district = String(item.ilce || '').trim().toLocaleUpperCase('tr-TR');
         const region = Object.values(planningRegions).find(r => r.districts.includes(district))?.label || 'Diğer';
