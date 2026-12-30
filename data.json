@@ -263,19 +263,20 @@
     "kadastro": "MEHMET AKDENİZ",
     "fen": "",
     "tas": "MUSTAFA BICAK",
-    "genel_durum": "FİRMAYA TESLİM EDİLDİ",
+    "genel_durum": "BİLGİLENDİRME İLANINDA",
     "altlik_durum": "Yapıldı",
     "ucus_tarihi": "2026-06-15",
     "ucus_kiymet_durum": "Yapıldı",
     "notlar": "[29.09.2026] Değerlendirme devam ediyor(Tekn.)\n[07.10.2026] Değerlendirme tamamlandı.(Tekn.) Bina teslim edilecek.\n[03.11.2026] Bina teslim edildi kontrol ediliyor(Tekn.)\n[26.11.2026] 30.11.2026 firmaya teslim edilecek",
     "notlar_tamamlandi": [
-      false,
-      false,
-      false,
-      false
+      true,
+      true,
+      true,
+      true
     ],
     "plan_kesin_hedef": "2026-10-30",
-    "plan_personel_hedef": "2026-10-30"
+    "plan_personel_hedef": "2026-10-30",
+    "bilgilendirme_tarihi": "2026-12-31"
   },
   {
     "sn": 11,
